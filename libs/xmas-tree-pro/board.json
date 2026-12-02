@@ -3,7 +3,7 @@
   "visual": {
     "image": "pkg://board.svg",
     "useCrocClips": false,
-    "width": 190,
+    "width": 174,
     "height": 244,
     "pinDist": 15,
     "pinBlocks": [],

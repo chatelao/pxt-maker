@@ -44,13 +44,16 @@ namespace pxsim.visuals {
         public style: string = `
             .sim-xmas-tree-btn {
                 cursor: pointer;
-                transition: transform 0.08s ease;
+            }
+            .sim-xmas-tree-btn:hover .sim-xmas-tree-btn-plate {
+                stroke: #ffd54f;
+                stroke-width: 1.1;
             }
             .sim-xmas-tree-btn:hover .sim-xmas-tree-btn-cap {
-                stroke: #c49a45;
+                stroke: #ffd54f;
             }
             .sim-xmas-tree-btn:active {
-                opacity: 0.85;
+                opacity: 0.92;
             }
             .sim-xmas-tree-pill {
                 cursor: pointer;
@@ -74,12 +77,9 @@ namespace pxsim.visuals {
         private treeGroup: SVGGElement;
         private treeSvg: SVGSVGElement;
         private ledNodes: XmasLedNode[] = [];
-        private tracePolylines: { start: number; end: number; poly: SVGPolylineElement }[] = [];
         private indicesGroup: SVGGElement;
         private inspectorText: SVGTextElement;
-        private modeLabel: SVGTextElement;
         private lastRgb: number[][] = [];
-        private isHolz: boolean = false;
         private showIndices: boolean = false;
         private lastLocation: Coord = [0, 0];
 
@@ -93,18 +93,10 @@ namespace pxsim.visuals {
             ];
         }
 
-        private mapPhysicalIndex(i: number): number {
-            if (this.isHolz && i >= 18 && i < 32) {
-                return 49 - i;
-            }
-            return i;
-        }
-
         public init(bus: EventBus, state: CommonNeoPixelStateConstructor, svgEl: SVGSVGElement, otherParams: Map<string>): void {
             this.defs = [];
             this.overElement = null;
             this.ledNodes = [];
-            this.tracePolylines = [];
             this.lastRgb = [];
             for (let i = 0; i < 60; i++) this.lastRgb.push([0, 0, 0]);
             if (otherParams && otherParams["standalone"] === "true") {
@@ -149,15 +141,15 @@ namespace pxsim.visuals {
                 }
             }
 
-            // Nested SVG for the exact KiCad PCB outline (75.41 x 105.60 mm)
-            const treeW = this.standalone ? 162 : 150;
-            const treeH = this.standalone ? 226 : 210;
+            // Nested SVG for the exact KiCad PCB outline (cropped to PCB bounds: 70.21 x 100.40 mm)
+            const treeW = this.standalone ? 160 : 150;
+            const treeH = this.standalone ? 229 : 214;
             this.treeSvg = <SVGSVGElement>svg.child(this.treeGroup, "svg", {
                 x: 0,
-                y: this.standalone ? 0 : 8,
+                y: this.standalone ? 0 : 6,
                 width: treeW,
                 height: treeH,
-                viewBox: XMAS_PCB_OUTLINE.viewBox
+                viewBox: "2.6 2.6 70.21 100.40"
             });
 
             // Glow filters
@@ -209,11 +201,10 @@ namespace pxsim.visuals {
                 const end = XMAS_SEG_RANGES[s][1];
                 const pts: string[] = [];
                 for (let i = start; i < end; i++) {
-                    const coordIdx = this.mapPhysicalIndex(i);
-                    const xy = this.toSvg(XMAS_PIXEL_COORDS[coordIdx][0], XMAS_PIXEL_COORDS[coordIdx][1]);
+                    const xy = this.toSvg(XMAS_PIXEL_COORDS[i][0], XMAS_PIXEL_COORDS[i][1]);
                     pts.push(`${xy[0].toFixed(2)},${xy[1].toFixed(2)}`);
                 }
-                const poly = <SVGPolylineElement>svg.child(tracesGroup, "polyline", {
+                svg.child(tracesGroup, "polyline", {
                     points: pts.join(" "),
                     fill: "none",
                     stroke: "#255942",
@@ -221,7 +212,6 @@ namespace pxsim.visuals {
                     "stroke-linecap": "round",
                     "stroke-linejoin": "round"
                 });
-                this.tracePolylines.push({ start, end, poly });
             }
 
             // 60 NeoPixel LEDs
@@ -231,10 +221,9 @@ namespace pxsim.visuals {
             });
 
             for (let i = 0; i < XMAS_PIXEL_COORDS.length; i++) {
-                const coordIdx = this.mapPhysicalIndex(i);
-                const x = XMAS_PIXEL_COORDS[coordIdx][0];
-                const y = XMAS_PIXEL_COORDS[coordIdx][1];
-                const seg = XMAS_PIXEL_COORDS[coordIdx][2];
+                const x = XMAS_PIXEL_COORDS[i][0];
+                const y = XMAS_PIXEL_COORDS[i][1];
+                const seg = XMAS_PIXEL_COORDS[i][2];
                 const xy = this.toSvg(x, y);
                 const cx = xy[0];
                 const cy = xy[1];
@@ -273,10 +262,8 @@ namespace pxsim.visuals {
 
                 const inspectLed = () => {
                     const rgb = this.lastRgb[i] || [0, 0, 0];
-                    const logIdx = this.mapPhysicalIndex(i);
-                    const idxStr = logIdx !== i ? `#${i} (log #${logIdx})` : `#${i}`;
                     if (this.inspectorText) {
-                        this.inspectorText.textContent = `LED ${idxStr} · ${XMAS_SEG_NAMES[seg]} · RGB(${rgb[0]},${rgb[1]},${rgb[2]})`;
+                        this.inspectorText.textContent = `LED #${i} · ${XMAS_SEG_NAMES[seg]} · RGB(${rgb[0]},${rgb[1]},${rgb[2]})`;
                     }
                 };
                 chip.addEventListener("mouseenter", inspectLed);
@@ -305,49 +292,31 @@ namespace pxsim.visuals {
             }
 
             if (this.standalone) {
-                // Two tactile buttons A (D5) on the left and B (D6) on the right of the tree
-                this.mkSideButtonControl(this.treeGroup, 2, 195, "A", "D5", this.pinA);
-                this.mkSideButtonControl(this.treeGroup, 126, 195, "B", "D6", this.pinB);
+                // Two micro:bit-style tactile buttons A (D5) on the left and B (D6) on the right of the tree
+                this.mkSideButtonControl(this.treeGroup, -5, 193, "A", "D5", this.pinA, true);
+                this.mkSideButtonControl(this.treeGroup, 123, 193, "B", "D6", this.pinB, false);
 
-                // Compact bottom bar (inspector text, PCB/Holz toggle, # toggle)
-                const bar = svg.child(this.treeGroup, "g", { transform: "translate(0, 227)" });
+                // Compact bottom bar (inspector text, # toggle)
+                const bar = svg.child(this.treeGroup, "g", { transform: "translate(0, 229)" });
                 svg.child(bar, "rect", {
-                    x: -12, y: 0, width: 186, height: 15, rx: 3.5,
+                    x: -5, y: 0, width: 170, height: 14, rx: 3.5,
                     fill: "#141a17", stroke: "#2d3b34", "stroke-width": 0.8
                 });
 
                 this.inspectorText = <SVGTextElement>svg.child(bar, "text", {
-                    x: -6, y: 9.5, "text-anchor": "start",
+                    x: 1, y: 9, "text-anchor": "start",
                     class: "sim-xmas-tree-inspector"
                 });
                 this.inspectorText.textContent = "Christmas Tree ESP32-C6 (60 LEDs)";
 
-                // PCB / Holz toggle
-                const modeBtn = svg.child(bar, "g", { class: "sim-xmas-tree-pill" });
-                svg.child(modeBtn, "rect", {
-                    x: 128, y: 2.5, width: 26, height: 10, rx: 2,
-                    fill: "#203028", stroke: "#486858", "stroke-width": 0.6
-                });
-                this.modeLabel = <SVGTextElement>svg.child(modeBtn, "text", {
-                    x: 141, y: 9.2, "text-anchor": "middle",
-                    "font-family": "monospace", "font-size": 5.2, fill: "#d4e3da"
-                });
-                this.modeLabel.textContent = "PCB";
-                modeBtn.addEventListener("click", () => {
-                    this.isHolz = !this.isHolz;
-                    this.modeLabel.textContent = this.isHolz ? "Holz" : "PCB";
-                    this.updateTreeTypeVisuals();
-                    this.updateState();
-                });
-
                 // #0..59 indices toggle
                 const idxBtn = svg.child(bar, "g", { class: "sim-xmas-tree-pill" });
                 svg.child(idxBtn, "rect", {
-                    x: 157, y: 2.5, width: 14, height: 10, rx: 2,
+                    x: 148, y: 2, width: 14, height: 10, rx: 2,
                     fill: "#203028", stroke: "#486858", "stroke-width": 0.6
                 });
                 const idxTxt = svg.child(idxBtn, "text", {
-                    x: 164, y: 9.2, "text-anchor": "middle",
+                    x: 155, y: 8.7, "text-anchor": "middle",
                     "font-family": "monospace", "font-size": 5.2, fill: "#d4e3da"
                 });
                 idxTxt.textContent = "#";
@@ -356,38 +325,20 @@ namespace pxsim.visuals {
                     this.indicesGroup.style.display = this.showIndices ? "block" : "none";
                 });
             } else {
-                // Bottom control bar for external breadboard part (D5 Btn A, D6 Btn B, PCB/Holz toggle, # toggle, LED inspector)
+                // Bottom control bar for external breadboard part (D5 Btn A, D6 Btn B, # toggle, LED inspector)
                 const bar = svg.child(this.treeGroup, "g", { transform: "translate(0, 220)" });
                 svg.child(bar, "rect", {
                     x: 2, y: 0, width: 146, height: 22, rx: 4,
                     fill: "#141a17", stroke: "#2d3b34", "stroke-width": 0.8
                 });
 
-                this.mkButtonControl(bar, 6, 3, "A (D5)", this.pinA);
-                this.mkButtonControl(bar, 38, 3, "B (D6)", this.pinB);
-
-                // PCB / Holz toggle
-                const modeBtn = svg.child(bar, "g", { class: "sim-xmas-tree-pill" });
-                svg.child(modeBtn, "rect", {
-                    x: 72, y: 3, width: 44, height: 10, rx: 2,
-                    fill: "#203028", stroke: "#486858", "stroke-width": 0.6
-                });
-                this.modeLabel = <SVGTextElement>svg.child(modeBtn, "text", {
-                    x: 94, y: 9.8, "text-anchor": "middle",
-                    "font-family": "monospace", "font-size": 5.5, fill: "#d4e3da"
-                });
-                this.modeLabel.textContent = "PCB";
-                modeBtn.addEventListener("click", () => {
-                    this.isHolz = !this.isHolz;
-                    this.modeLabel.textContent = this.isHolz ? "Holz" : "PCB";
-                    this.updateTreeTypeVisuals();
-                    this.updateState();
-                });
+                this.mkButtonControl(bar, 6, 2.5, "A (D5)", this.pinA);
+                this.mkButtonControl(bar, 44, 2.5, "B (D6)", this.pinB);
 
                 // #0..59 indices toggle
                 const idxBtn = svg.child(bar, "g", { class: "sim-xmas-tree-pill" });
                 svg.child(idxBtn, "rect", {
-                    x: 120, y: 3, width: 24, height: 10, rx: 2,
+                    x: 120, y: 2.5, width: 24, height: 11, rx: 2,
                     fill: "#203028", stroke: "#486858", "stroke-width": 0.6
                 });
                 const idxTxt = svg.child(idxBtn, "text", {
@@ -414,27 +365,67 @@ namespace pxsim.visuals {
             }
         }
 
-        private mkSideButtonControl(parent: Element, x: number, y: number, title: string, subLabel: string, pin: Pin) {
+        private mkSideButtonControl(parent: Element, x: number, y: number, title: string, subLabel: string, pin: Pin, labelLeft: boolean) {
             const g = svg.child(parent, "g", { class: "sim-xmas-tree-btn" });
             svg.title(g, `${title} (${subLabel})`);
             svg.child(g, "rect", {
-                x, y, width: 34, height: 24, rx: 4,
-                fill: "#141a17", stroke: "#486858", "stroke-width": 0.9
+                x, y, width: 42, height: 26, rx: 4,
+                fill: "#111613", stroke: "#486858", "stroke-width": 0.9
             });
+
+            const sw = 16;
+            const sx = labelLeft ? x + 21 : x + 5;
+            const sy = y + 5;
+            const lx = labelLeft ? x + 10.5 : x + 31.5;
+
+            // 4 solder tabs (micro:bit tactile switch style)
+            const mkTab = (tx: number, ty: number) => {
+                svg.child(g, "rect", {
+                    x: tx, y: ty, width: 3.2, height: 2.2, rx: 0.5,
+                    fill: "#e6edf3", "pointer-events": "none"
+                });
+            };
+            mkTab(sx + 1, sy - 1.6);
+            mkTab(sx + sw - 4.2, sy - 1.6);
+            mkTab(sx + 1, sy + sw - 0.6);
+            mkTab(sx + sw - 4.2, sy + sw - 0.6);
+
+            // Metallic silver switch housing plate
+            svg.child(g, "rect", {
+                x: sx, y: sy, width: sw, height: sw, rx: 1.5,
+                class: "sim-xmas-tree-btn-plate",
+                fill: "#b0b7be", stroke: "#6e7681", "stroke-width": 0.6
+            });
+
+            // 4 corner pegs/rivets
+            const mkPeg = (px: number, py: number) => {
+                svg.child(g, "circle", {
+                    cx: px, cy: py, r: 1.25,
+                    fill: "#111613", "pointer-events": "none"
+                });
+            };
+            mkPeg(sx + 2.6, sy + 2.6);
+            mkPeg(sx + sw - 2.6, sy + 2.6);
+            mkPeg(sx + 2.6, sy + sw - 2.6);
+            mkPeg(sx + sw - 2.6, sy + sw - 2.6);
+
+            // Prominent black tactile button cap
             const cap = svg.child(g, "circle", {
-                cx: x + 17, cy: y + 10, r: 6.5,
+                cx: sx + sw / 2, cy: sy + sw / 2, r: 5.2,
                 class: "sim-xmas-tree-btn-cap",
-                fill: "#263238", stroke: "#8aa396", "stroke-width": 0.9
+                fill: "#111613", stroke: "#2b3137", "stroke-width": 0.6
             });
+
+            // Clear A / B label + pin sub-label
             const txt = svg.child(g, "text", {
-                x: x + 17, y: y + 12.2, "text-anchor": "middle",
-                "font-family": "monospace", "font-size": 6.5, "font-weight": "700", fill: "#eceff1",
+                x: lx, y: y + 13.5, "text-anchor": "middle",
+                "font-family": "sans-serif", "font-size": 9.5, "font-weight": "700", fill: "#ffffff",
                 "pointer-events": "none"
             });
             txt.textContent = title;
             const sub = svg.child(g, "text", {
-                x: x + 17, y: y + 21.5, "text-anchor": "middle",
-                "font-family": "monospace", "font-size": 4.4, fill: "#9fb3a8",
+                x: lx, y: y + 21.5, "text-anchor": "middle",
+                "font-family": "monospace", "font-size": 4.5, fill: "#9fb3a8",
                 "pointer-events": "none"
             });
             sub.textContent = subLabel;
@@ -449,8 +440,8 @@ namespace pxsim.visuals {
                     if (btn) btn.setPressed(pressed);
                 }
                 svg.hydrate(cap, {
-                    fill: pressed ? "#c49a45" : "#263238",
-                    stroke: pressed ? "#ffd54f" : "#8aa396"
+                    fill: pressed ? "#FFA500" : "#111613",
+                    stroke: pressed ? "#ffd54f" : "#2b3137"
                 });
             };
 
@@ -461,13 +452,26 @@ namespace pxsim.visuals {
 
         private mkButtonControl(parent: Element, x: number, y: number, label: string, pin: Pin) {
             const g = svg.child(parent, "g", { class: "sim-xmas-tree-btn" });
-            const rect = svg.child(g, "rect", {
-                x, y, width: 28, height: 10, rx: 2,
-                fill: "#263238", stroke: "#607d8b", "stroke-width": 0.6
+            svg.child(g, "rect", {
+                x, y, width: 34, height: 11, rx: 2.2,
+                class: "sim-xmas-tree-btn-plate",
+                fill: "#203028", stroke: "#486858", "stroke-width": 0.7
+            });
+            // Mini tactile switch icon
+            svg.child(g, "rect", {
+                x: x + 2.2, y: y + 2, width: 7, height: 7, rx: 1,
+                fill: "#b0b7be", stroke: "#6e7681", "stroke-width": 0.4,
+                "pointer-events": "none"
+            });
+            const cap = svg.child(g, "circle", {
+                cx: x + 5.7, cy: y + 5.5, r: 2.2,
+                class: "sim-xmas-tree-btn-cap",
+                fill: "#111613", "pointer-events": "none"
             });
             const txt = svg.child(g, "text", {
-                x: x + 14, y: y + 6.8, "text-anchor": "middle",
-                "font-family": "monospace", "font-size": 5.2, fill: "#eceff1"
+                x: x + 21.5, y: y + 7.4, "text-anchor": "middle",
+                "font-family": "monospace", "font-size": 5.2, "font-weight": "700", fill: "#ffffff",
+                "pointer-events": "none"
             });
             txt.textContent = label;
 
@@ -480,40 +484,12 @@ namespace pxsim.visuals {
                     const btn = b.buttonState.buttonsByPin[pin.id + ""];
                     if (btn) btn.setPressed(pressed);
                 }
-                svg.hydrate(rect, { fill: pressed ? "#c49a45" : "#263238" });
+                svg.hydrate(cap, { fill: pressed ? "#FFA500" : "#111613" });
             };
 
             pointerEvents.down.forEach(ev => g.addEventListener(ev, () => setPressed(true)));
             g.addEventListener(pointerEvents.up, () => setPressed(false));
             g.addEventListener(pointerEvents.leave, () => setPressed(false));
-        }
-
-        private updateTreeTypeVisuals() {
-            for (let s = 0; s < this.tracePolylines.length; s++) {
-                const tr = this.tracePolylines[s];
-                const pts: string[] = [];
-                for (let i = tr.start; i < tr.end; i++) {
-                    const coordIdx = this.mapPhysicalIndex(i);
-                    const xy = this.toSvg(XMAS_PIXEL_COORDS[coordIdx][0], XMAS_PIXEL_COORDS[coordIdx][1]);
-                    pts.push(`${xy[0].toFixed(2)},${xy[1].toFixed(2)}`);
-                }
-                tr.poly.setAttribute("points", pts.join(" "));
-            }
-            for (let i = 0; i < this.ledNodes.length; i++) {
-                const coordIdx = this.mapPhysicalIndex(i);
-                const xy = this.toSvg(XMAS_PIXEL_COORDS[coordIdx][0], XMAS_PIXEL_COORDS[coordIdx][1]);
-                const cx = xy[0];
-                const cy = xy[1];
-                const node = this.ledNodes[i];
-                node.outerGlow.setAttribute("cx", cx.toFixed(3));
-                node.outerGlow.setAttribute("cy", cy.toFixed(3));
-                node.innerGlow.setAttribute("cx", cx.toFixed(3));
-                node.innerGlow.setAttribute("cy", cy.toFixed(3));
-                node.chip.setAttribute("x", (cx - 0.85).toFixed(3));
-                node.chip.setAttribute("y", (cy - 0.85).toFixed(3));
-                node.lbl.setAttribute("x", cx.toFixed(3));
-                node.lbl.setAttribute("y", (cy - 1.35).toFixed(3));
-            }
         }
 
         public moveToCoord(xy: Coord): void {
@@ -582,6 +558,10 @@ namespace pxsim.visuals {
             super(props);
 
             const el = this.getView().el;
+            const bgImg = el.querySelector("image");
+            if (bgImg) {
+                bgImg.setAttribute("opacity", "0");
+            }
             const b = this.board || (pxsim.board() as pxsim.DalBoard);
 
             this.treeView = new ChristmasTreeView(pxsim.parsePinString, true);
@@ -595,9 +575,9 @@ namespace pxsim.visuals {
             const styleEl = svg.child(el, "style", {});
             styleEl.textContent = this.treeView.style;
 
-            const viewW = this.getView().w || 190;
-            const xOff = Math.max(0, (viewW - 162) / 2);
-            this.treeView.moveToCoord([xOff, 1]);
+            const viewW = this.getView().w || 174;
+            const xOff = Math.max(0, (viewW - 160) / 2);
+            this.treeView.moveToCoord([xOff, 0]);
             el.appendChild(this.treeView.element);
 
             if (props.boardDef && props.boardDef.driveDisplayName === "RPI-RP2") {
