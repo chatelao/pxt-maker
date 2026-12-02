@@ -514,14 +514,18 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
                         }
                     } else {
                         await new Promise(r => setTimeout(r, 300));
-                        // Replace editor content with minimal Blink sketch via CDP selectAll + Backspace + insertText
+                        // Replace editor content with minimal Blink sketch via CDP selectAll + Backspace + ClipboardEvent paste
                         await call("Input.dispatchKeyEvent", { type: "keyDown", modifiers: 2, key: "a", code: "KeyA", windowsVirtualKeyCode: 65, commands: ["selectAll"] });
                         await call("Input.dispatchKeyEvent", { type: "keyUp", modifiers: 2, key: "a", code: "KeyA", windowsVirtualKeyCode: 65 });
                         await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
                         await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
-                        await call("Input.insertText", {
-                            text: "forever(function () {\n    pins.LED.digitalWrite(true)\n    pause(100)\n    pins.LED.digitalWrite(false)\n    pause(100)\n})\n"
-                        });
+                        await evalJs(`(() => {
+                            const ta = document.querySelector(".monaco-editor textarea.inputarea");
+                            ta.focus();
+                            const dt = new DataTransfer();
+                            dt.setData("text/plain", "forever(function () {\\n    pins.LED.digitalWrite(true)\\n    pause(100)\\n    pins.LED.digitalWrite(false)\\n    pause(100)\\n})\\n");
+                            ta.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+                        })()`);
 
                         // Wait for compilation & simulator run
                         await new Promise(r => setTimeout(r, 1500));
