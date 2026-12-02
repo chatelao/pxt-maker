@@ -484,7 +484,71 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
                     const simNote = simState.simSvgW > 0
                         ? `sim SVG ${Math.round(simState.simSvgW)}x${Math.round(simState.simSvgH)}`
                         : "editor + sim iframe OK (no static hexcache)";
-                    console.log(`  ✓ ${label} (${simNote})`);
+
+                    // Switch to JavaScript editor and run a minimal Blink sketch in the simulator
+                    const jsClicked = await evalJs(`(() => {
+                        const btn = document.querySelector(".javascript-menuitem");
+                        if (!btn) return false;
+                        btn.click();
+                        return true;
+                    })()`);
+                    if (!jsClicked) throw new Error("JavaScript editor toggle (.javascript-menuitem) not found");
+
+                    let monacoReady = false;
+                    for (let i = 0; i < 40; i++) {
+                        monacoReady = await evalJs(`(() => {
+                            const ta = document.querySelector(".monaco-editor textarea.inputarea");
+                            if (!ta) return false;
+                            ta.focus();
+                            return true;
+                        })()`);
+                        if (monacoReady) break;
+                        await new Promise(r => setTimeout(r, 250));
+                    }
+                    if (!monacoReady) throw new Error("Monaco editor did not load after switching to JavaScript");
+
+                    // Replace editor content with minimal Blink sketch via CDP keyboard + insertText
+                    await call("Input.dispatchKeyEvent", { type: "keyDown", modifiers: 2, key: "a", code: "KeyA", windowsVirtualKeyCode: 65 });
+                    await call("Input.dispatchKeyEvent", { type: "keyUp", modifiers: 2, key: "a", code: "KeyA", windowsVirtualKeyCode: 65 });
+                    await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
+                    await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
+                    await call("Input.insertText", {
+                        text: "forever(function () {\n    pins.LED.digitalWrite(true)\n    pause(100)\n    pins.LED.digitalWrite(false)\n    pause(100)\n})\n"
+                    });
+
+                    // Wait for compilation & simulator run (or TS error check)
+                    await new Promise(r => setTimeout(r, 1500));
+                    let blinkState = null;
+                    const blinkPolls = requireSimSvg ? 40 : 12;
+                    for (let i = 0; i < blinkPolls; i++) {
+                        blinkState = await evalJs(`(() => {
+                            const sim = document.querySelector("#boardview iframe, .simframe iframe");
+                            const w = sim?.contentWindow;
+                            const playBtn = document.querySelector("button.play-button");
+                            if (playBtn && playBtn.title === "Start the simulator") playBtn.click();
+                            return {
+                                tsErrors: document.querySelectorAll(".monaco-editor .squiggly-error").length,
+                                running: !!(w?.pxsim?.runtime && !w.pxsim.runtime.dead),
+                                playTitle: playBtn?.title || ""
+                            };
+                        })()`);
+                        if (blinkState.tsErrors > 0) {
+                            throw new Error(`Blink sketch had ${blinkState.tsErrors} TypeScript error(s)`);
+                        }
+                        if (requireSimSvg ? (blinkState.running && blinkState.playTitle === "Stop the simulator") : true) {
+                            if (!requireSimSvg && i < 4) {
+                                await new Promise(r => setTimeout(r, 500));
+                                continue;
+                            }
+                            break;
+                        }
+                        await new Promise(r => setTimeout(r, 500));
+                    }
+                    if (requireSimSvg && (!blinkState || !blinkState.running)) {
+                        throw new Error(`Blink simulator did not start running: ${JSON.stringify(blinkState)}`);
+                    }
+                    const blinkNote = blinkState?.running ? "blink sim running" : "blink TS OK";
+                    console.log(`  ✓ ${label} (${simNote}, ${blinkNote})`);
 
                     // Return to home screen cleanly for next board
                     await call("Page.navigate", { url: baseUrl });
