@@ -585,7 +585,8 @@
         "tutorialExplicitHints": true,
         "chooseLanguageRestrictionOnNewProject": true,
         "openProjectNewTab": true,
-        "errorList": true
+        "errorList": true,
+        "extendFieldEditors": true
     },
     "ignoreDocsErrors": true,
     "uploadDocs": false

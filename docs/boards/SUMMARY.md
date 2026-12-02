@@ -11,6 +11,7 @@
     * [Raspberry Pi Pico 2 (RP2350)](/boards/rpi-pico2)
     * [Raspberry Pi Pico 2 W (RP2350)](/boards/rpi-pico2-w)
 * [Adafruit](/boards/adafruit)
+    * [Circuit Playground Express](/boards/adafruit-circuit-playground-express)
     * [Metro M0 Express](/boards/adafruit-metro-m0-express)
     * [Feather M0 Express](/boards/adafruit-feather-m0-express)
     * [ItsyBitsy M0 Express](/boards/adafruit-itsybitsy-m0-express)
