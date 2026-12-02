@@ -6,6 +6,7 @@
 * [Seeed Studio](/boards/seeed-studio)
     * [Seeed Studio XIAO ESP32-C6](/boards/seeed-xiao-esp32c6)
     * [Seeed Studio XIAO RP2040](/boards/seeed-xiao-rp2040)
+    * [Seeed Studio XIAO RA4M1](/boards/seeed-xiao-ra4m1)
 * [Raspberry](/boards/raspberry)
     * [Raspberry Pi Pico RP2040](/boards/rpi-pico)
     * [Raspberry Pi Pico 2 (RP2350)](/boards/rpi-pico2)

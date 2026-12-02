@@ -1,0 +1,30 @@
+{
+    "name": "seeed-xiao-ra4m1",
+    "description": "Support for Seeed Studio XIAO RA4M1",
+    "files": [
+        "README.md",
+        "device.d.ts",
+        "config.ts",
+        "init.ts",
+        "board.json",
+        "board.svg"
+    ],
+    "core": true,
+    "compileServiceVariant": "ra4m1",
+    "dependencies": {
+        "core---ra4m1": "file:../core---ra4m1",
+        "pixel": "file:../pixel",
+        "light": "file:../light"
+    },
+    "public": true,
+    "weight": 1005,
+    "features": [
+        "pinled",
+        "pind0",
+        "pind1",
+        "pixel",
+        "light",
+        "i2c",
+        "spi"
+    ]
+}

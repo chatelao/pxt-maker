@@ -1,0 +1,13 @@
+{
+    "additionalFilePath": "../../node_modules/pxt-common-packages/libs/core---ra4m1",
+    "cppDependencies": {
+        "buttons": "file:../buttons",
+        "light": "file:../light",
+        "lightsensor": "file:../lightsensor",
+        "switch": "file:../switch",
+        "thermometer": "file:../thermometer",
+        "lcd": "file:../lcd",
+        "screen---st7735": "file:../screen---st7735",
+        "mixer---none": "file:../mixer---none"
+    }
+}

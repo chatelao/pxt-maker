@@ -16,4 +16,11 @@
 * cardType: template
 * imageUrl: /static/libs/seeed-xiao-rp2040.svg
 
+---
+
+* name: Seeed Studio XIAO RA4M1
+* url: /boards/seeed-xiao-ra4m1
+* cardType: template
+* imageUrl: /static/libs/seeed-xiao-ra4m1.svg
+
 ### ~
