@@ -514,8 +514,8 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
                         }
                     } else {
                         await new Promise(r => setTimeout(r, 300));
-                        // Replace editor content with minimal Blink sketch via CDP keyboard + insertText
-                        await call("Input.dispatchKeyEvent", { type: "keyDown", modifiers: 2, key: "a", code: "KeyA", windowsVirtualKeyCode: 65 });
+                        // Replace editor content with minimal Blink sketch via CDP selectAll + Backspace + insertText
+                        await call("Input.dispatchKeyEvent", { type: "keyDown", modifiers: 2, key: "a", code: "KeyA", windowsVirtualKeyCode: 65, commands: ["selectAll"] });
                         await call("Input.dispatchKeyEvent", { type: "keyUp", modifiers: 2, key: "a", code: "KeyA", windowsVirtualKeyCode: 65 });
                         await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
                         await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
@@ -545,7 +545,8 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
                             await new Promise(r => setTimeout(r, 500));
                         }
                         if (blinkState && blinkState.tsErrors > 0) {
-                            throw new Error(`Blink sketch had ${blinkState.tsErrors} TypeScript error(s)`);
+                            const editorText = await evalJs(`document.querySelector(".monaco-editor .view-lines")?.innerText || ""`);
+                            throw new Error(`Blink sketch had ${blinkState.tsErrors} TypeScript error(s). Editor text:\n${editorText}`);
                         }
                         if (requireSimSvg && (!blinkState || !blinkState.running)) {
                             throw new Error(`Blink simulator did not start running: ${JSON.stringify(blinkState)}`);
