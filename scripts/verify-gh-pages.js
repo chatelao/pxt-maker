@@ -350,7 +350,9 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
         ws.addEventListener("message", (ev) => {
             const msg = JSON.parse(ev.data);
             if (msg.method === "Runtime.exceptionThrown") {
-                pageExceptions.push(msg.params.exceptionDetails?.text || "Unknown JS exception");
+                const ed = msg.params.exceptionDetails || {};
+                const desc = ed.exception?.description || ed.exception?.value || ed.text || "Unknown JS exception";
+                pageExceptions.push(`${desc} (${ed.url || "no-url"}:${ed.lineNumber || 0})`);
             }
         });
 
