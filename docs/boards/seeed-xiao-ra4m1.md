@@ -29,3 +29,7 @@ Connect the XIAO RA4M1 via USB-C and click **Download** to flash directly via We
 ## See Also
 
 - [Seeed Studio XIAO RA4M1 Wiki](https://wiki.seeedstudio.com/getting_started_xiao_ra4m1/)
+
+```package
+seeed-xiao-ra4m1
+```
