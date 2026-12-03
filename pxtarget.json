@@ -47,6 +47,8 @@
         "libs/datalogger",
         "libs/lightsensor",
         "libs/thermometer",
+        "libs/analog-frontend",
+        "libs/analog-frontend---ra4m1",
         "libs/switch",
         "libs/accelerometer",
         "libs/microphone",
@@ -493,7 +495,7 @@
                 "codalTarget": {
                     "name": "codal-ra4m1",
                     "url": "https://github.com/chatelao/codal-ra4m1",
-                    "branch": "v0.0.6",
+                    "branch": "v0.0.7",
                     "type": "git"
                 },
                 "codalBinary": "XIAO-RA4M1",

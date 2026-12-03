@@ -14,7 +14,8 @@
     "dependencies": {
         "core---ra4m1": "file:../core---ra4m1",
         "pixel": "file:../pixel",
-        "light": "file:../light"
+        "light": "file:../light",
+        "analog-frontend---ra4m1": "file:../analog-frontend---ra4m1"
     },
     "public": true,
     "weight": 1005,
@@ -25,6 +26,10 @@
         "pixel",
         "light",
         "i2c",
-        "spi"
+        "spi",
+        "opamp",
+        "comparator",
+        "comp_dac_ref",
+        "comp_window"
     ]
 }
