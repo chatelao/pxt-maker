@@ -2,15 +2,14 @@
 
 The [Seeed Studio XIAO RA4M1](https://wiki.seeedstudio.com/getting_started_xiao_ra4m1/) is a thumb-sized development board powered by the Renesas R7FA4M1AB3CNE Arm Cortex-M4F microcontroller running at 48 MHz with 256 KB Flash, 32 KB SRAM, an onboard WS2812 RGB LED, 14-bit ADC, and USB-C.
 
-```codecard
-[
-{
-  "name": "Blink",
-  "url": "/examples/blink",
-  "cardType": "example",
-  "description": "Blink the onboard LED"
-}
-]
+```sim
+forever(function() {
+
+})
+```
+
+```package
+seeed-xiao-ra4m1
 ```
 
 ## Flashing
@@ -29,7 +28,3 @@ Connect the XIAO RA4M1 via USB-C and click **Download** to flash directly via We
 ## See Also
 
 - [Seeed Studio XIAO RA4M1 Wiki](https://wiki.seeedstudio.com/getting_started_xiao_ra4m1/)
-
-```package
-seeed-xiao-ra4m1
-```
