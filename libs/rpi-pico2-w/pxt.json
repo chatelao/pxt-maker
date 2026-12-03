@@ -11,7 +11,11 @@
     "core": true,
     "compileServiceVariant": "rp2350",
     "dependencies": {
-        "core---rp2350": "file:../core---rp2350"
+        "core---rp2350": "file:../core---rp2350",
+        "light": "file:../light",
+        "buttons": "file:../buttons",
+        "servo": "file:../servo",
+        "mixer---rp2040": "file:../mixer---rp2040"
     },
     "public": true,
     "weight": 1002,
@@ -20,6 +24,8 @@
         "pinled",
         "pind0",
         "pind1",
+        "light",
+        "music",
         "i2c",
         "spi",
         "serial",

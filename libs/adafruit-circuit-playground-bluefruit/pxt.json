@@ -19,7 +19,9 @@
         "microphone": "file:../microphone",
         "thermometer": "file:../thermometer",
         "serial": "file:../serial",
-        "pulse": "file:../pulse"
+        "pulse": "file:../pulse",
+        "radio": "file:../radio",
+        "radio-broadcast": "file:../radio-broadcast"
     },
     "compileServiceVariant": "nrf52840",
     "core": true,
@@ -35,8 +37,8 @@
         "microphone",
         "jacdac",
         "light",
-        "storage",
         "music",
-        "accelerometer"
+        "accelerometer",
+        "radio"
     ]
 }

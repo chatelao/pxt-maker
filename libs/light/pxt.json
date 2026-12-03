@@ -1,3 +1,10 @@
 {
-    "additionalFilePath": "../../node_modules/pxt-common-packages/libs/light"
+    "additionalFilePath": "../../node_modules/pxt-common-packages/libs/light",
+    "disablesVariants": [
+        "stm32f103",
+        "stm32f401",
+        "esp32",
+        "esp32s2",
+        "esp32c6"
+    ]
 }

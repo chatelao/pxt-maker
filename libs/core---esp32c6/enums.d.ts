@@ -1,6 +1,12 @@
 // Auto-generated. Do not edit.
 
 
+    declare const enum ButtonPolarity {
+    ACTIVE_LOW = 0,
+    ACTIVE_HIGH = 1,
+    }
+
+
     declare const enum PulseValue {
     //% block=high
     High = 4,  // DEVICE_PIN_EVT_PULSE_HI

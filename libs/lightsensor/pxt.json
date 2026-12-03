@@ -1,3 +1,10 @@
 {
-    "additionalFilePath": "../../node_modules/pxt-common-packages/libs/lightsensor"
+    "additionalFilePath": "../../node_modules/pxt-common-packages/libs/lightsensor",
+    "disablesVariants": [
+        "stm32f103",
+        "stm32f401",
+        "esp32",
+        "esp32s2",
+        "esp32c6"
+    ]
 }

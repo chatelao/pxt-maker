@@ -1,0 +1,30 @@
+{
+    "name": "microbit-sound",
+    "description": "micro:bit V2 Sound Expressions and built-in speaker control",
+    "files": [
+        "README.md",
+        "shims.d.ts",
+        "soundexpressions.ts",
+        "microbit_audio.h",
+        "soundexpressions.cpp"
+    ],
+    "public": true,
+    "dependencies": {
+        "core": "file:../core",
+        "mixer---nrf52": "file:../mixer---nrf52"
+    },
+    "disablesVariants": [
+        "samd21",
+        "samd51",
+        "nrf52832",
+        "nrf52833",
+        "nrf52840",
+        "stm32f103",
+        "stm32f401",
+        "esp32",
+        "esp32s2",
+        "esp32c6",
+        "rp2040",
+        "rp2350"
+    ]
+}

@@ -1,0 +1,68 @@
+{
+  "driveDisplayName": "MICROBIT",
+  "visual": {
+    "image": "pkg://board.svg",
+    "useCrocClips": true,
+    "width": 500,
+    "height": 408,
+    "pinDist": 15,
+    "pinBlocks": [
+      { "x": 58, "y": 360, "labels": ["P0"] },
+      { "x": 146, "y": 360, "labels": ["P1"] },
+      { "x": 238, "y": 360, "labels": ["P2"] },
+      { "x": 330, "y": 360, "labels": ["_3V"] },
+      { "x": 420, "y": 360, "labels": ["GND"] }
+    ],
+    "leds": [],
+    "touchPads": [],
+    "buttons": [
+      { "x": 46, "y": 152, "w": 30, "h": 30, "index": 0, "label": "A" },
+      { "x": 424, "y": 152, "w": 30, "h": 30, "index": 1, "label": "B" }
+    ]
+  },
+  "gpioPinMap": {
+    "P0": "P0", "A0": "P0", "D0": "P0",
+    "P1": "P1", "A1": "P1", "D1": "P1",
+    "P2": "P2", "A2": "P2", "D2": "P2",
+    "P3": "P3", "A3": "P3",
+    "P4": "P4", "A4": "P4",
+    "P5": "P5",
+    "P6": "P6",
+    "P7": "P7",
+    "P8": "P8",
+    "P9": "P9",
+    "P10": "P10", "A5": "P10",
+    "P11": "P11",
+    "P12": "P12",
+    "P13": "P13", "SCK": "P13",
+    "P14": "P14", "MISO": "P14",
+    "P15": "P15", "MOSI": "P15",
+    "P16": "P16",
+    "P19": "P19", "SCL": "P19",
+    "P20": "P20", "SDA": "P20",
+    "GND": "GND",
+    "_3V": "_3V", "3V": "_3V", "3V3": "_3V"
+  },
+  "groundPins": ["GND"],
+  "threeVoltPins": ["_3V"],
+  "i2cPins": {
+    "SDA": "P20",
+    "SCL": "P19"
+  },
+  "spiPins": {
+    "MOSI": "P15",
+    "MISO": "P14",
+    "SCK": "P13"
+  },
+  "onboardComponents": [
+    "ledmatrix",
+    "buttonpair",
+    "accelerometer",
+    "compass",
+    "thermometer",
+    "lightsensor",
+    "microphone",
+    "logotouch"
+  ],
+  "marginWhenBreadboarding": [0, 0, 80, 0]
+}

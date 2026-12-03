@@ -24,4 +24,19 @@
     DashboardUpdated = 10,
     }
 
+
+    declare const enum ServerMode {
+    None = 0,
+    Login = 1,
+    Dashboard = 2,
+    }
+
+
+    declare const enum WidgetKind {
+    WIDGET_COLOR = 1,
+    WIDGET_BUTTON = 2,
+    WIDGET_SLIDER = 3,
+    WIDGET_STATUS = 4,
+    }
+
 // Auto-generated. Do not edit. Really.

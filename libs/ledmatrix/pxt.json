@@ -1,0 +1,40 @@
+{
+    "name": "ledmatrix",
+    "description": "5x5 LED matrix display and basic blocks for micro:bit",
+    "files": [
+        "README.md",
+        "enums.d.ts",
+        "shims.d.ts",
+        "basic.ts",
+        "compat.ts",
+        "led.ts",
+        "icons.ts",
+        "icons.jres",
+        "ledmatrix.h",
+        "ledmatrix.cpp",
+        "microbit_v2_shims.d.ts",
+        "microbit_v2_compat.ts",
+        "microbit_v2.h",
+        "microbit_v2.cpp"
+    ],
+    "public": true,
+    "dependencies": {
+        "core": "file:../core",
+        "buttons": "file:../buttons",
+        "accelerometer": "file:../accelerometer"
+    },
+    "disablesVariants": [
+        "samd21",
+        "samd51",
+        "nrf52832",
+        "nrf52833",
+        "nrf52840",
+        "stm32f103",
+        "stm32f401",
+        "esp32",
+        "esp32s2",
+        "esp32c6",
+        "rp2040",
+        "rp2350"
+    ]
+}

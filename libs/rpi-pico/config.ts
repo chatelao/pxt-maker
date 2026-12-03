@@ -1,6 +1,8 @@
 namespace config {
     export const PIN_P0 = 0
     export const PIN_P1 = 1
+    export const PIN_D0 = PIN_P0
+    export const PIN_D1 = PIN_P1
     export const PIN_P2 = 2
     export const PIN_P3 = 3
     export const PIN_P4 = 4

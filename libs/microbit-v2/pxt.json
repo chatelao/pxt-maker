@@ -1,0 +1,48 @@
+{
+    "name": "microbit-v2",
+    "description": "Support for BBC micro:bit V2 (nRF52833)",
+    "files": [
+        "README.md",
+        "device.d.ts",
+        "config.ts",
+        "board.json",
+        "board.svg"
+    ],
+    "testFiles": [
+        "test.ts"
+    ],
+    "core": true,
+    "compileServiceVariant": "microbitv2",
+    "dependencies": {
+        "core---nrf52": "file:../core---nrf52",
+        "ledmatrix": "file:../ledmatrix",
+        "buttons": "file:../buttons",
+        "accelerometer": "file:../accelerometer",
+        "thermometer": "file:../thermometer",
+        "lightsensor": "file:../lightsensor",
+        "microphone": "file:../microphone",
+        "mixer---nrf52": "file:../mixer---nrf52",
+        "radio": "file:../radio",
+        "serial": "file:../serial",
+        "edge-connector": "file:../edge-connector",
+        "microbit-game": "file:../microbit-game",
+        "microbit-sound": "file:../microbit-sound",
+        "audio-recording": "file:../audio-recording",
+        "flashlog": "file:../flashlog",
+        "microbit-datalogger": "file:../microbit-datalogger"
+    },
+    "public": true,
+    "dalDTS": {
+        "corePackage": "../core---nrf52"
+    },
+    "features": [
+        "i2c",
+        "spi",
+        "serial",
+        "microphone",
+        "music",
+        "accelerometer",
+        "radio",
+        "jacdac"
+    ]
+}

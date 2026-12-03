@@ -6,6 +6,10 @@ declare namespace pins {
   const P0: PwmPin;
   //% fixedInstance shim=pxt::getPin(PIN_P1)
   const P1: PwmPin;
+  //% fixedInstance shim=pxt::getPin(PIN_D0)
+  const D0: PwmPin;
+  //% fixedInstance shim=pxt::getPin(PIN_D1)
+  const D1: PwmPin;
   //% fixedInstance shim=pxt::getPin(PIN_P2)
   const P2: PwmPin;
   //% fixedInstance shim=pxt::getPin(PIN_P3)

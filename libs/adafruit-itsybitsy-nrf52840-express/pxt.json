@@ -14,7 +14,9 @@
     "dependencies": {
         "core---nrf52": "file:../core---nrf52",
         "pixel": "file:../pixel",
-        "buttons": "file:../buttons"
+        "buttons": "file:../buttons",
+        "radio": "file:../radio",
+        "radio-broadcast": "file:../radio-broadcast"
     },
     "public": true,
     "dalDTS": {

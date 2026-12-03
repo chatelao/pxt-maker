@@ -20,7 +20,6 @@
         "thread---esp32c6": "file:../thread---esp32c6",
         "zigbee---esp32c6": "file:../zigbee---esp32c6",
         "mqtt": "file:../mqtt",
-        "christmas-tree": "file:../christmas-tree",
         "radio": "file:../radio",
         "radio-broadcast": "file:../radio-broadcast"
     },

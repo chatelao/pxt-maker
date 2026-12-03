@@ -11,7 +11,11 @@
     "core": true,
     "compileServiceVariant": "rp2040",
     "dependencies": {
-        "core---rp2040": "file:../core---rp2040"
+        "core---rp2040": "file:../core---rp2040",
+        "light": "file:../light",
+        "buttons": "file:../buttons",
+        "servo": "file:../servo",
+        "mixer---rp2040": "file:../mixer---rp2040"
     },
     "public": true,
     "weight": 1004,
@@ -19,6 +23,8 @@
         "pinled",
         "pind0",
         "pind1",
+        "light",
+        "music",
         "jacdac"
     ]
 }

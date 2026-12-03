@@ -1,3 +1,14 @@
 {
-    "additionalFilePath": "../../node_modules/pxt-common-packages/libs/microphone"
+    "additionalFilePath": "../../node_modules/pxt-common-packages/libs/microphone",
+    "disablesVariants": [
+        "nrf52832",
+        "nrf52833",
+        "stm32f103",
+        "stm32f401",
+        "esp32",
+        "esp32s2",
+        "esp32c6",
+        "rp2040",
+        "rp2350"
+    ]
 }

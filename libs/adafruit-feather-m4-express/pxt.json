@@ -23,10 +23,8 @@
     "firmwareUrl": "https://learn.adafruit.com/adafruit-feather-m4-express-atsamd51/update-bootloader",
     "features": [
         "uf2",
-        "screen",
         "buttond0",
         "buttond1",
-        "accelerometer",
         "jacdac",
         "pixel",
         "light",

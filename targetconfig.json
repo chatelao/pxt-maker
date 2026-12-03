@@ -54,6 +54,7 @@
   },
   "galleries": {
     "Christmas Trees": "/boards/christmas-trees",
+    "BBC micro:bit": "/boards/bbc-microbit",
     "Seeed Studio": "/boards/seeed-studio",
     "Raspberry": "/boards/raspberry",
     "Adafruit": "/boards/adafruit",

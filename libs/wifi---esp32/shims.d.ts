@@ -1,6 +1,28 @@
 // Auto-generated. Do not edit.
 declare namespace _wifi {
 
+    /** Start the embedded Web Dashboard server. */
+    //% shim=_wifi::dashboardStart
+    function dashboardStart(title: string, captivePortal: boolean): void;
+
+    /** Stop the embedded Web Dashboard server and captive-portal DNS. */
+    //% shim=_wifi::dashboardStop
+    function dashboardStop(): void;
+
+    /** Clear all registered Web Dashboard widgets. */
+    //% shim=_wifi::dashboardClear
+    function dashboardClear(): void;
+
+    /** Register or update a Web Dashboard widget. */
+    //% shim=_wifi::dashboardUpsertWidget
+    function dashboardUpsertWidget(id: int32, kind: int32, label: string, minVal: int32, maxVal: int32, value: int32, text: string): void;
+
+    /** Pop the next queued (widgetId, value) event from the Web Dashboard as an 8-byte buffer, or empty buffer if none. */
+    //% shim=_wifi::dashboardNextEvent
+    function dashboardNextEvent(): Buffer;
+}
+declare namespace _wifi {
+
     /** Allocate new socket. */
     //% shim=_wifi::socketAlloc
     function socketAlloc(): int32;
@@ -94,26 +116,6 @@ declare namespace _wifi {
     /** Return the number of stations currently connected to the access point. */
     //% shim=_wifi::apStationCount
     function apStationCount(): int32;
-
-    /** Start the embedded Web Dashboard server. */
-    //% shim=_wifi::dashboardStart
-    function dashboardStart(title: string, captivePortal: boolean): void;
-
-    /** Stop the embedded Web Dashboard server and captive-portal DNS. */
-    //% shim=_wifi::dashboardStop
-    function dashboardStop(): void;
-
-    /** Clear all registered Web Dashboard widgets. */
-    //% shim=_wifi::dashboardClear
-    function dashboardClear(): void;
-
-    /** Register or update a Web Dashboard widget. */
-    //% shim=_wifi::dashboardUpsertWidget
-    function dashboardUpsertWidget(id: int32, kind: int32, label: string, minVal: int32, maxVal: int32, value: int32, text: string): void;
-
-    /** Pop the next queued (widgetId, value) event from the Web Dashboard as an 8-byte buffer, or empty buffer if none. */
-    //% shim=_wifi::dashboardNextEvent
-    function dashboardNextEvent(): Buffer;
 
     /** Select external U.FL antenna (true) or onboard ceramic antenna (false). */
     //% shim=_wifi::setExternalAntenna

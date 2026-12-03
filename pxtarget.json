@@ -117,7 +117,14 @@
         "libs/jacdac-brain-f4",
         "libs/jacdac-brain-rp2040",
         "libs/jacdac-iot-s2",
-        "libs/christmas-tree"
+        "libs/christmas-tree",
+        "libs/ledmatrix",
+        "libs/microbit-game",
+        "libs/microbit-sound",
+        "libs/audio-recording",
+        "libs/flashlog",
+        "libs/microbit-datalogger",
+        "libs/microbit-v2"
     ],
     "serial": {
         "useHF2": true,
@@ -306,6 +313,46 @@
                         }
                     }
                 }
+            }
+        },
+        "microbitv2": {
+            "serial": {
+                "useHF2": false,
+                "useEditor": true,
+                "log": true
+            },
+            "compile": {
+                "hasHex": true,
+                "useUF2": false,
+                "webUSB": true,
+                "deployDrives": "(MICROBIT|MBED)",
+                "driveName": "MICROBIT",
+                "hexMimeType": "application/x-microbit-hex",
+                "openocdScript": "source [find interface/cmsis-dap.cfg]; source [find target/nrf52.cfg]",
+                "flashChecksumAddr": 0,
+                "flashCodeAlign": 4096,
+                "flashUsableEnd": 471040,
+                "flashEnd": 524288,
+                "hidSelectors": [
+                    {
+                        "usagePage": "0xFF00",
+                        "usageId": "0x0001",
+                        "vid": "0x0d28",
+                        "pid": "0x0204"
+                    }
+                ]
+            },
+            "compileService": {
+                "buildEngine": "codal",
+                "codalTarget": {
+                    "name": "codal-microbit-v2",
+                    "url": "https://github.com/lancaster-university/codal-microbit-v2",
+                    "branch": "v0.3.5",
+                    "type": "git"
+                },
+                "codalBinary": "MICROBIT",
+                "serviceId": "codal2microbitv2",
+                "dockerImage": "pext/yotta:latest"
             }
         },
         "stm32f103": {

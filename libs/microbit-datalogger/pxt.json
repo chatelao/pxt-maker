@@ -1,0 +1,27 @@
+{
+    "name": "microbit-datalogger",
+    "description": "Data logging to flash memory on micro:bit V2",
+    "files": [
+        "datalogger.ts"
+    ],
+    "public": true,
+    "dependencies": {
+        "core": "file:../core",
+        "flashlog": "file:../flashlog",
+        "ledmatrix": "file:../ledmatrix"
+    },
+    "disablesVariants": [
+        "samd21",
+        "samd51",
+        "nrf52832",
+        "nrf52833",
+        "nrf52840",
+        "stm32f103",
+        "stm32f401",
+        "esp32",
+        "esp32s2",
+        "esp32c6",
+        "rp2040",
+        "rp2350"
+    ]
+}

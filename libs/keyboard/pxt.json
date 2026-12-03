@@ -1,3 +1,13 @@
 {
-    "additionalFilePath": "../../node_modules/pxt-common-packages/libs/keyboard"
+    "additionalFilePath": "../../node_modules/pxt-common-packages/libs/keyboard",
+    "disablesVariants": [
+        "microbitv2",
+        "esp32",
+        "esp32s2",
+        "esp32c6",
+        "rp2040",
+        "rp2350",
+        "stm32f103",
+        "stm32f401"
+    ]
 }

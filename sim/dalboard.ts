@@ -50,6 +50,11 @@ namespace pxsim {
         lcdState: LCDState;
         radioState: RadioState;
         controlMessageState: ControlMessageState;
+        ledMatrixState: LedMatrixState;
+        compassState: CompassState;
+        logoTouch: CommonButton;
+        recordingState: RecordingState;
+        speakerEnabled: boolean = true;
 
         constructor(public boardDefinition: BoardDefinition) {
             super();
@@ -133,9 +138,14 @@ namespace pxsim {
             this.builtinParts["microservo"] = this.edgeConnectorState;
             this.builtinParts["accelerometer"] = this.accelerometerState = new AccelerometerState(runtime);;
             this.builtinParts["screen"] = this.screenState = new ScreenState([], getConfig(DAL.CFG_DISPLAY_WIDTH) || 160, getConfig(DAL.CFG_DISPLAY_HEIGHT) || 128);
+            this.builtinParts["ledmatrix"] = this.ledMatrixState = new LedMatrixState(runtime);
+            this.builtinParts["compass"] = this.compassState = new CompassState();
+            this.builtinParts["logotouch"] = this.logoTouch = new CommonButton(121);
+            this.builtinParts["recording"] = this.recordingState = new RecordingState();
 
             this.builtinVisuals["buttons"] = () => new visuals.ButtonView();
             this.builtinVisuals["microservo"] = () => new visuals.MicroServoView();
+            this.builtinVisuals["ledmatrix"] = () => new visuals.LedMatrixView();
 
             this.builtinParts["neopixel"] = (pin: Pin) => { return this.neopixelState(pin.id); };
             this.builtinVisuals["neopixel"] = () => new visuals.NeoPixelView(parsePinString);

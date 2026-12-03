@@ -11,6 +11,16 @@ namespace pxsim.visuals {
                 wireframe: opts.wireframe
             });
         }
+        if (onboard.indexOf("ledmatrix") >= 0) {
+            return new visuals.MicrobitBoardSvg({
+                runtime: runtime,
+                theme: visuals.randomTheme(),
+                visualDef: opts.visual as BoardImageDefinition,
+                boardDef: opts.boardDef,
+                disableTilt: false,
+                wireframe: opts.wireframe
+            });
+        }
         return new visuals.MetroBoardSvg({
             runtime: runtime,
             theme: visuals.randomTheme(),

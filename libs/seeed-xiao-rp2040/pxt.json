@@ -14,8 +14,7 @@
     "dependencies": {
         "core---rp2040": "file:../core---rp2040",
         "pixel": "file:../pixel",
-        "light": "file:../light",
-        "christmas-tree": "file:../christmas-tree"
+        "light": "file:../light"
     },
     "public": true,
     "weight": 1005,

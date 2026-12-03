@@ -409,7 +409,7 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
 
         // Test initializing every board in an example sketch
         console.log(`\n=== 3. Initializing each of ${totalExpected} boards in an example sketch ===`);
-        const precompiledCategories = new Set(["Christmas Trees", "Seeed Studio", "Raspberry"]);
+        const precompiledCategories = new Set(["Christmas Trees", "BBC micro:bit", "Seeed Studio", "Raspberry"]);
         const boardErrors = [];
         for (const exp of expectedGalleries) {
             const requireSimSvg = precompiledCategories.has(exp.category);
@@ -519,11 +519,14 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
                         await call("Input.dispatchKeyEvent", { type: "keyUp", modifiers: 2, key: "a", code: "KeyA", windowsVirtualKeyCode: 65 });
                         await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
                         await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
+                        const blinkCode = exp.category === "BBC micro:bit"
+                            ? "forever(function () {\n    led.toggle(2, 2)\n    pause(100)\n})\n"
+                            : "forever(function () {\n    pins.LED.digitalWrite(true)\n    pause(100)\n    pins.LED.digitalWrite(false)\n    pause(100)\n})\n";
                         await evalJs(`(() => {
                             const ta = document.querySelector(".monaco-editor textarea.inputarea");
                             ta.focus();
                             const dt = new DataTransfer();
-                            dt.setData("text/plain", "forever(function () {\\n    pins.LED.digitalWrite(true)\\n    pause(100)\\n    pins.LED.digitalWrite(false)\\n    pause(100)\\n})\\n");
+                            dt.setData("text/plain", ${JSON.stringify(blinkCode)});
                             ta.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
                         })()`);
 

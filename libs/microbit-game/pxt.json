@@ -1,0 +1,26 @@
+{
+    "name": "microbit-game",
+    "description": "5x5 LED sprite game engine for micro:bit",
+    "files": [
+        "game.ts"
+    ],
+    "public": true,
+    "dependencies": {
+        "core": "file:../core",
+        "ledmatrix": "file:../ledmatrix"
+    },
+    "disablesVariants": [
+        "samd21",
+        "samd51",
+        "nrf52832",
+        "nrf52833",
+        "nrf52840",
+        "stm32f103",
+        "stm32f401",
+        "esp32",
+        "esp32s2",
+        "esp32c6",
+        "rp2040",
+        "rp2350"
+    ]
+}
