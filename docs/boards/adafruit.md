@@ -4,6 +4,13 @@
 
 ### ~ codecard
 
+* name: Adafruit Circuit Playground Express
+* url: /boards/adafruit-circuit-playground-express
+* cardType: template
+* imageUrl: /static/libs/adafruit-circuit-playground-express.jpg
+
+---
+
 * name: Adafruit Metro M0 Express
 * url: /boards/adafruit-metro-m0-express
 * cardType: template
