@@ -24,7 +24,11 @@ Connect the XIAO RA4M1 via USB-C and click **Download** to flash directly via We
 - `D8` / `D9` / `D10`: SPI (`SCK` / `MISO` / `MOSI`)
 - `LED`: User LED (`P011`, active-low)
 - `NEOPIXEL`: Onboard WS2812 RGB LED (`P112`, power enabled via `P500`)
+- `OpAmp 0`: `D1` (`IN+` / `P000`), `D2` (`IN-` / `P001`), `D3` (`OUT` / `P002`, `A3`)
+- `Comparator 0` / `DAC12`: `D5` (`CMP0 IN+` / `P100`), `D0` (`DAC12` threshold output `DA0` / `P014`)
 
 ## See Also
 
+- [Tutorial: OpAmp Signal Amplifier](/projects/seeed/opamp-tutorial)
+- [Tutorial: Comparator Threshold Detector](/projects/seeed/comparator-tutorial)
 - [Seeed Studio XIAO RA4M1 Wiki](https://wiki.seeedstudio.com/getting_started_xiao_ra4m1/)
