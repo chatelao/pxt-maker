@@ -430,24 +430,32 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
                     })()`);
                     if (!clicked) throw new Error("Card element not found to click");
 
-                    // Wait for detailview New Project button and click it
+                    // Wait for detailview primary action button ('New Project' / 'Start Tutorial') and click it
                     let btnClicked = false;
                     for (let i = 0; i < 20; i++) {
                         btnClicked = await evalJs(`(() => {
-                            const btn = document.querySelector(".detailview button.approve, .detailview .ui.button.approve");
+                            const btn = document.querySelector(".detailview .actions button.approve, .detailview .actions .ui.button.approve, .detailview button.approve, .detailview .ui.button.approve");
                             if (btn) { btn.click(); return true; }
                             return false;
                         })()`);
                         if (btnClicked) break;
                         await new Promise(r => setTimeout(r, 250));
                     }
-                    if (!btnClicked) throw new Error("Detail view 'New Project' button did not appear");
+                    if (!btnClicked) throw new Error("Detail view action button did not appear");
+
+                    const isTutorial = card.cardType === "tutorial";
 
                     // Wait for editor + simulator iframe (and simulator SVG for precompiled boards)
                     let simState = null;
                     const maxPolls = requireSimSvg ? 90 : 30;
                     for (let i = 0; i < maxPolls; i++) {
                         simState = await evalJs(`(() => {
+                            const activeModal = document.querySelector(".ui.modal.active");
+                            if (activeModal && activeModal.classList.contains("hintdialog")) {
+                                const okBtn = activeModal.querySelector("button.green, button.approve, .ui.button.approve");
+                                if (okBtn) okBtn.click();
+                            }
+                            const nonHintModal = activeModal && !activeModal.classList.contains("hintdialog") ? activeModal : null;
                             const home = document.querySelector(".projectsdialog");
                             const sim = document.querySelector("#boardview iframe, .simframe iframe");
                             let simSvgW = 0, simSvgH = 0;
@@ -457,29 +465,33 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
                                 simSvgW = box?.width || 0;
                                 simSvgH = box?.height || 0;
                             } catch {}
-                            const errModal = document.querySelector(".ui.modal.active .header")?.textContent?.trim() || null;
+                            const errModal = nonHintModal?.querySelector(".header")?.textContent?.trim() || null;
                             const editorReady = !!document.querySelector(".blocklySvg") || !!document.querySelector(".monaco-editor");
+                            const tutorialReady = (!!document.querySelector(".tutorial-container") || !!document.querySelector("#tutorialcard")) && !!document.querySelector(".blocklySvg");
                             return {
                                 homeExists: !!home,
                                 simExists: !!sim,
                                 simSvgW,
                                 simSvgH,
                                 errModal,
-                                editorReady
+                                editorReady,
+                                tutorialReady
                             };
                         })()`);
                         if (simState.errModal) {
                             throw new Error(`Error modal shown: ${simState.errModal}`);
                         }
                         const simOk = requireSimSvg ? (simState.simSvgW > 0 && simState.simSvgH > 0) : simState.simExists;
-                        if (!simState.homeExists && simState.simExists && simOk && simState.editorReady) {
+                        const modeReady = isTutorial ? simState.tutorialReady : simState.editorReady;
+                        if (!simState.homeExists && simState.simExists && simOk && modeReady) {
                             break;
                         }
                         await new Promise(r => setTimeout(r, 500));
                     }
 
                     const simReady = requireSimSvg ? (simState.simSvgW > 0 && simState.simSvgH > 0) : simState.simExists;
-                    if (!simState || simState.homeExists || !simState.simExists || !simReady || !simState.editorReady) {
+                    const modeReady = isTutorial ? simState.tutorialReady : simState.editorReady;
+                    if (!simState || simState.homeExists || !simState.simExists || !simReady || !modeReady) {
                         throw new Error(`Board sketch/simulator did not initialize cleanly: ${JSON.stringify(simState)}`);
                     }
 
@@ -487,82 +499,127 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
                         ? `sim SVG ${Math.round(simState.simSvgW)}x${Math.round(simState.simSvgH)}`
                         : "editor + sim iframe OK (no static hexcache)";
 
-                    // Switch to JavaScript editor and run a minimal Blink sketch in the simulator
-                    const jsClicked = await evalJs(`(() => {
-                        const btn = document.querySelector(".javascript-menuitem");
-                        if (!btn) return false;
-                        btn.click();
-                        return true;
-                    })()`);
-                    if (!jsClicked) throw new Error("JavaScript editor toggle (.javascript-menuitem) not found");
-
-                    let monacoReady = false;
-                    const monacoPolls = requireSimSvg ? 40 : 12;
-                    for (let i = 0; i < monacoPolls; i++) {
-                        monacoReady = await evalJs(`(() => {
-                            const ta = document.querySelector(".monaco-editor textarea.inputarea");
-                            if (!ta) return false;
-                            ta.focus();
-                            return true;
-                        })()`);
-                        if (monacoReady) break;
-                        await new Promise(r => setTimeout(r, 250));
-                    }
-
-                    let blinkNote = "editor + sim iframe OK (no static hexcache)";
-                    if (!monacoReady) {
-                        if (requireSimSvg) {
-                            throw new Error("Monaco editor did not load after switching to JavaScript");
-                        }
-                    } else {
-                        await new Promise(r => setTimeout(r, 300));
-                        // Replace editor content with minimal Blink sketch via CDP selectAll + Backspace + ClipboardEvent paste
-                        await call("Input.dispatchKeyEvent", { type: "keyDown", modifiers: 2, key: "a", code: "KeyA", windowsVirtualKeyCode: 65, commands: ["selectAll"] });
-                        await call("Input.dispatchKeyEvent", { type: "keyUp", modifiers: 2, key: "a", code: "KeyA", windowsVirtualKeyCode: 65 });
-                        await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
-                        await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
-                        const blinkCode = exp.category === "BBC micro:bit"
-                            ? "forever(function () {\n    led.toggle(2, 2)\n    pause(100)\n})\n"
-                            : "forever(function () {\n    pins.LED.digitalWrite(true)\n    pause(100)\n    pins.LED.digitalWrite(false)\n    pause(100)\n})\n";
-                        await evalJs(`(() => {
-                            const ta = document.querySelector(".monaco-editor textarea.inputarea");
-                            ta.focus();
-                            const dt = new DataTransfer();
-                            dt.setData("text/plain", ${JSON.stringify(blinkCode)});
-                            ta.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
-                        })()`);
-
-                        // Wait for compilation & simulator run
+                    if (isTutorial) {
+                        // Allow tutorial block filters to settle and check for decompile warnings
                         await new Promise(r => setTimeout(r, 1500));
-                        let blinkState = null;
-                        const blinkPolls = requireSimSvg ? 40 : 12;
-                        for (let i = 0; i < blinkPolls; i++) {
-                            blinkState = await evalJs(`(() => {
-                                const sim = document.querySelector("#boardview iframe, .simframe iframe");
-                                const w = sim?.contentWindow;
-                                const playBtn = document.querySelector("button.play-button");
-                                if (playBtn && playBtn.title === "Start the simulator") playBtn.click();
-                                return {
-                                    tsErrors: document.querySelectorAll(".monaco-editor .squiggly-error").length,
-                                    running: !!(w?.pxsim?.runtime && !w.pxsim.runtime.dead),
-                                    playTitle: playBtn?.title || ""
-                                };
+                        const tutInit = await evalJs(`(() => {
+                            const text = document.body?.innerText || "";
+                            const catCount = document.querySelectorAll(".blocklyTreeRow, .blocklyToolboxCategory").length;
+                            return {
+                                filterWarn: text.includes("Could not filter tutorial blocks"),
+                                catCount
+                            };
+                        })()`);
+                        if (tutInit.filterWarn) {
+                            throw new Error("Tutorial showed 'Could not filter tutorial blocks' warning");
+                        }
+                        if (tutInit.catCount < 1) {
+                            throw new Error("Tutorial toolbox has no Blockly categories");
+                        }
+
+                        let stepsVisited = 1;
+                        let finishFound = false;
+                        for (let s = 0; s < 12; s++) {
+                            const stepState = await evalJs(`(() => {
+                                const fin = document.querySelector(".tutorial-container button[aria-label='Finish the tutorial.'], #tutorialcard button.orange");
+                                if (fin) return { finish: true };
+                                const next = document.querySelector(".tutorial-container button[aria-label='Go to the next step of the tutorial.'], #tutorialcard .nextbutton");
+                                if (next && !next.disabled && !next.classList.contains("disabled")) {
+                                    next.click();
+                                    return { finish: false, advanced: true };
+                                }
+                                return { finish: false, advanced: false };
                             })()`);
-                            if (blinkState.tsErrors === 0 && (requireSimSvg ? (blinkState.running && blinkState.playTitle === "Stop the simulator") : i >= 4)) {
+                            if (stepState.finish) {
+                                finishFound = true;
                                 break;
                             }
-                            await new Promise(r => setTimeout(r, 500));
+                            if (!stepState.advanced) break;
+                            stepsVisited++;
+                            await new Promise(r => setTimeout(r, 250));
                         }
-                        if (blinkState && blinkState.tsErrors > 0) {
-                            const editorText = await evalJs(`document.querySelector(".monaco-editor .view-lines")?.innerText || ""`);
-                            throw new Error(`Blink sketch had ${blinkState.tsErrors} TypeScript error(s). Editor text:\n${editorText}`);
+                        if (!finishFound || stepsVisited < 4) {
+                            throw new Error(`Tutorial did not complete expected steps cleanly (finish=${finishFound}, stepsVisited=${stepsVisited})`);
                         }
-                        if (requireSimSvg && (!blinkState || !blinkState.running)) {
-                            throw new Error(`Blink simulator did not start running: ${JSON.stringify(blinkState)}`);
+                        console.log(`  ✓ ${label} (${simNote}, tutorial OK, ${stepsVisited} steps)`);
+                    } else {
+                        // Switch to JavaScript editor and run a minimal Blink sketch in the simulator
+                        const jsClicked = await evalJs(`(() => {
+                            const btn = document.querySelector(".javascript-menuitem");
+                            if (!btn) return false;
+                            btn.click();
+                            return true;
+                        })()`);
+                        if (!jsClicked) throw new Error("JavaScript editor toggle (.javascript-menuitem) not found");
+
+                        let monacoReady = false;
+                        const monacoPolls = requireSimSvg ? 40 : 12;
+                        for (let i = 0; i < monacoPolls; i++) {
+                            monacoReady = await evalJs(`(() => {
+                                const ta = document.querySelector(".monaco-editor textarea.inputarea");
+                                if (!ta) return false;
+                                ta.focus();
+                                return true;
+                            })()`);
+                            if (monacoReady) break;
+                            await new Promise(r => setTimeout(r, 250));
                         }
-                        blinkNote = blinkState?.running ? "blink sim running" : "blink TS OK";
+
+                        let blinkNote = "editor + sim iframe OK (no static hexcache)";
+                        if (!monacoReady) {
+                            if (requireSimSvg) {
+                                throw new Error("Monaco editor did not load after switching to JavaScript");
+                            }
+                        } else {
+                            await new Promise(r => setTimeout(r, 300));
+                            // Replace editor content with minimal Blink sketch via CDP selectAll + Backspace + ClipboardEvent paste
+                            await call("Input.dispatchKeyEvent", { type: "keyDown", modifiers: 2, key: "a", code: "KeyA", windowsVirtualKeyCode: 65, commands: ["selectAll"] });
+                            await call("Input.dispatchKeyEvent", { type: "keyUp", modifiers: 2, key: "a", code: "KeyA", windowsVirtualKeyCode: 65 });
+                            await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
+                            await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
+                            const blinkCode = exp.category === "BBC micro:bit"
+                                ? "forever(function () {\n    led.toggle(2, 2)\n    pause(100)\n})\n"
+                                : "forever(function () {\n    pins.LED.digitalWrite(true)\n    pause(100)\n    pins.LED.digitalWrite(false)\n    pause(100)\n})\n";
+                            await evalJs(`(() => {
+                                const ta = document.querySelector(".monaco-editor textarea.inputarea");
+                                ta.focus();
+                                const dt = new DataTransfer();
+                                dt.setData("text/plain", ${JSON.stringify(blinkCode)});
+                                ta.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+                            })()`);
+
+                            // Wait for compilation & simulator run
+                            await new Promise(r => setTimeout(r, 1500));
+                            let blinkState = null;
+                            const blinkPolls = requireSimSvg ? 40 : 12;
+                            for (let i = 0; i < blinkPolls; i++) {
+                                blinkState = await evalJs(`(() => {
+                                    const sim = document.querySelector("#boardview iframe, .simframe iframe");
+                                    const w = sim?.contentWindow;
+                                    const playBtn = document.querySelector("button.play-button");
+                                    if (playBtn && playBtn.title === "Start the simulator") playBtn.click();
+                                    return {
+                                        tsErrors: document.querySelectorAll(".monaco-editor .squiggly-error").length,
+                                        running: !!(w?.pxsim?.runtime && !w.pxsim.runtime.dead),
+                                        playTitle: playBtn?.title || ""
+                                    };
+                                })()`);
+                                if (blinkState.tsErrors === 0 && (requireSimSvg ? (blinkState.running && blinkState.playTitle === "Stop the simulator") : i >= 4)) {
+                                    break;
+                                }
+                                await new Promise(r => setTimeout(r, 500));
+                            }
+                            if (blinkState && blinkState.tsErrors > 0) {
+                                const editorText = await evalJs(`document.querySelector(".monaco-editor .view-lines")?.innerText || ""`);
+                                throw new Error(`Blink sketch had ${blinkState.tsErrors} TypeScript error(s). Editor text:\n${editorText}`);
+                            }
+                            if (requireSimSvg && (!blinkState || !blinkState.running)) {
+                                throw new Error(`Blink simulator did not start running: ${JSON.stringify(blinkState)}`);
+                            }
+                            blinkNote = blinkState?.running ? "blink sim running" : "blink TS OK";
+                        }
+                        console.log(`  ✓ ${label} (${simNote}, ${blinkNote})`);
                     }
-                    console.log(`  ✓ ${label} (${simNote}, ${blinkNote})`);
 
                     // Return to home screen cleanly for next board
                     await call("Page.navigate", { url: baseUrl });

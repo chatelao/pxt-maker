@@ -24,3 +24,23 @@
 * imageUrl: /static/libs/seeed-xiao-ra4m1.svg
 
 ### ~
+
+## Tutorials
+
+### ~ codecard
+
+* name: OpAmp Signal Amplifier
+* url: /projects/seeed/opamp-tutorial
+* cardType: tutorial
+* imageUrl: /static/projects/seeed/opamp-tutorial.svg
+* description: Amplify analog signals with the built-in OpAmp on XIAO RA4M1
+
+---
+
+* name: Comparator Threshold Detector
+* url: /projects/seeed/comparator-tutorial
+* cardType: tutorial
+* imageUrl: /static/projects/seeed/comparator-tutorial.svg
+* description: Detect voltage thresholds with the hardware analog comparator and DAC
+
+### ~
