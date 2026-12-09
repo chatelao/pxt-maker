@@ -344,8 +344,8 @@ namespace christmasTree {
      * Faerbt ein physisches Segment (ohne show()).
      */
     //% blockId=xmas_fill_segment
-    //% block="Segment %segment|fuellen mit %color=colorNumberPicker"
-    //% group="Segmente" weight=60
+    //% block="Physisches Segment %segment|fuellen mit %color=colorNumberPicker"
+    //% group="Segmente" weight=60 advanced=true
     export function fillSegment(segment: TreeSegment, color: number): void {
         ensureTree();
         const s = segment | 0;
@@ -379,7 +379,7 @@ namespace christmasTree {
      * Faerbt ein virtuelles Segment (inkl. Stern Innen / Stern Aussen, ohne show()).
      */
     //% blockId=xmas_fill_vsegment
-    //% block="Virtuelles Segment %segment|fuellen mit %color=colorNumberPicker"
+    //% block="Segment %segment|fuellen mit %color=colorNumberPicker"
     //% group="Segmente" weight=55
     export function fillVirtualSegment(segment: VirtualTreeSegment, color: number): void {
         ensureTree();
@@ -415,8 +415,8 @@ namespace christmasTree {
      * Anzahl der LEDs in einem virtuellen Segment.
      */
     //% blockId=xmas_vseg_length
-    //% block="Laenge von %segment"
-    //% group="Segmente" weight=50
+    //% block="Länge von %segment"
+    //% group="Segmente" weight=50 advanced=true
     export function virtualSegmentLength(segment: VirtualTreeSegment): number {
         const s = segment | 0;
         if (s < 0 || s >= VSEG_LISTS.length) return 0;
