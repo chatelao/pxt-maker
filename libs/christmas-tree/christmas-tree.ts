@@ -658,7 +658,7 @@ namespace christmasTree {
      */
     //% blockId=xmas_btn_was_pressed
     //% block="%btn wurde gedrueckt"
-    //% group="Taster" weight=18
+    //% group="Taster" weight=18 advanced=true
     export function buttonWasPressed(btn: TreeButton): boolean {
         const curr = readRawButton(btn);
         const now = control.millis();
