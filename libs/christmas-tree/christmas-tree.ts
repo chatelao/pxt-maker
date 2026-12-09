@@ -270,7 +270,7 @@ namespace christmasTree {
      * Setzt eine einzelne LED (0..59) mit R, G, B (0..255).
      */
     //% blockId=xmas_set_pixel_rgb
-    //% block="setze LED %index|auf R %r|G %g|B %b"
+    //% block="setze LED %index auf R %r G %g B %b"
     //% index.min=0 index.max=59 r.min=0 r.max=255 g.min=0 g.max=255 b.min=0 b.max=255
     //% group="LEDs" weight=75
     export function setPixelRGB(index: number, r: number, g: number, b: number): void {
