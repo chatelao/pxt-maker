@@ -57,7 +57,7 @@ enum TreeButton {
 }
 
 //% color="#2e7d32" weight=88 icon="\uf1bb" block="Christmas Tree"
-//% groups='["LEDs", "Taster", "Segmente", "Twinkle & Paletten", "Geometrie & Mathe", "Setup"]'
+//% groups='["Taster", "LEDs", "Segmente", "Twinkle & Paletten", "Geometrie & Mathe", "Setup"]'
 namespace christmasTree {
     export const NUM_PIXELS = 60;
     export const X_MIN = 0.0;
