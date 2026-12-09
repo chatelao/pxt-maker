@@ -257,7 +257,7 @@ namespace christmasTree {
     //% blockId=xmas_fade_all
     //% block="alle LEDs abdimmen mit Faktor %scale8"
     //% scale8.min=0 scale8.max=255 scale8.defl=220
-    //% group="LEDs" weight=78
+    //% group="LEDs" weight=78 advanced=true
     export function fadeAll(scale8: number): void {
         ensureTree();
         const s = Math.max(0, Math.min(255, scale8 | 0));
