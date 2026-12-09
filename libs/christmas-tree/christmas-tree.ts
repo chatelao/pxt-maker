@@ -470,7 +470,7 @@ namespace christmasTree {
     //% blockId=xmas_hsv_rgb
     //% block="Farbe aus Farbton %h|Saettigung %s|Wert %v"
     //% h.min=0 h.max=255 s.min=0 s.max=255 s.defl=255 v.min=0 v.max=255 v.defl=255
-    //% group="Twinkle & Paletten" weight=38
+    //% group="Twinkle & Paletten" weight=38 advanced=true
     export function hsvToRgb(h: number, s: number, v: number): number {
         return light.hsv(h & 0xff, s & 0xff, v & 0xff);
     }
