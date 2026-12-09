@@ -379,7 +379,7 @@ namespace christmasTree {
      * Faerbt ein virtuelles Segment (inkl. Stern Innen / Stern Aussen, ohne show()).
      */
     //% blockId=xmas_fill_vsegment
-    //% block="Segment %segment|fuellen mit %color=colorNumberPicker"
+    //% block="Den %segment|fuellen mit %color=colorNumberPicker"
     //% group="Segmente" weight=55
     export function fillVirtualSegment(segment: VirtualTreeSegment, color: number): void {
         ensureTree();
@@ -395,8 +395,8 @@ namespace christmasTree {
      * Setzt eine einzelne LED innerhalb eines virtuellen Segments.
      */
     //% blockId=xmas_set_vseg_pixel
-    //% block="in %segment|LED an Stelle %offset|setzen auf %color=colorNumberPicker"
-    //% offset.min=0 offset.max=17
+    //% block="Den %segment an Stelle %offsetauf %color=colorNumberPicker setzen"
+    q//% offset.min=0 offset.max=17
     //% group="Segmente" weight=52
     export function setVirtualSegmentPixel(segment: VirtualTreeSegment, offset: number, color: number): void {
         const idx = virtualSegmentPixel(segment, offset);
