@@ -395,7 +395,7 @@ namespace christmasTree {
      * Setzt eine einzelne LED innerhalb eines virtuellen Segments.
      */
     //% blockId=xmas_set_vseg_pixel
-    //% block="Den %segment an Stelle %offsetauf %color=colorNumberPicker setzen"
+    //% block="Den %segment an Stelle %offset auf %color=colorNumberPicker setzen"
     q//% offset.min=0 offset.max=17
     //% group="Segmente" weight=52
     export function setVirtualSegmentPixel(segment: VirtualTreeSegment, offset: number, color: number): void {
