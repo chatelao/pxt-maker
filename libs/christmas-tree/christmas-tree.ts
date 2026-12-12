@@ -396,7 +396,7 @@ namespace christmasTree {
      */
     //% blockId=xmas_set_vseg_pixel
     //% block="Den %segment an Stelle %offset auf %color=colorNumberPicker setzen"
-    q//% offset.min=0 offset.max=17
+    //% offset.min=0 offset.max=17
     //% group="Segmente" weight=52
     export function setVirtualSegmentPixel(segment: VirtualTreeSegment, offset: number, color: number): void {
         const idx = virtualSegmentPixel(segment, offset);
