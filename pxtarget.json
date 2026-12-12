@@ -472,6 +472,7 @@
                 "webSerial": true,
                 "espChip": "esp32c6",
                 "espBootloaderOffset": 0,
+                "espPartitionTableOffset": 32768,
                 "espFlashAppOffset": 65536,
                 "nativeType": "vm",
                 "stackAlign": 2
