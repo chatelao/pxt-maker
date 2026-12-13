@@ -193,6 +193,42 @@ function validateStaticStructures() {
         }
     }
 
+    if (hasPackaged) {
+        const hexcacheDir = path.join(PACKAGED_DIR, "hexcache");
+        if (fs.existsSync(hexcacheDir)) {
+            const jsonFiles = fs.readdirSync(hexcacheDir).filter(f => f.endsWith(".json"));
+            for (const jf of jsonFiles) {
+                try {
+                    const data = JSON.parse(fs.readFileSync(path.join(hexcacheDir, jf), "utf8"));
+                    if (Array.isArray(data.hex) && data.hex.length > 0) {
+                        const firstBytes = Buffer.from(data.hex.join(""), "base64");
+                        // ESP32-C6 image magic (0xE9) with chipId == 13 at offset 12
+                        if (firstBytes.length >= 14 && firstBytes[0] === 0xE9 && firstBytes.readUInt16LE(12) === 13) {
+                            if (!Array.isArray(data.bootloaderHex) || data.bootloaderHex.length === 0) {
+                                errors.push(`ESP32-C6 hexcache ${jf} is missing bootloaderHex`);
+                            } else {
+                                const bootBytes = Buffer.from(data.bootloaderHex.join(""), "base64");
+                                if (bootBytes.length < 1 || bootBytes[0] !== 0xE9) {
+                                    errors.push(`ESP32-C6 hexcache ${jf} has invalid bootloaderHex magic`);
+                                }
+                            }
+                            if (!Array.isArray(data.partitionTableHex) || data.partitionTableHex.length === 0) {
+                                errors.push(`ESP32-C6 hexcache ${jf} is missing partitionTableHex`);
+                            } else {
+                                const ptBytes = Buffer.from(data.partitionTableHex.join(""), "base64");
+                                if (ptBytes.length < 2 || ptBytes[0] !== 0xAA || ptBytes[1] !== 0x50) {
+                                    errors.push(`ESP32-C6 hexcache ${jf} has invalid partitionTableHex magic`);
+                                }
+                            }
+                        }
+                    }
+                } catch (e) {
+                    errors.push(`Failed to inspect hexcache ${jf}: ${e.message}`);
+                }
+            }
+        }
+    }
+
     if (errors.length > 0) {
         throw new Error("Static structure validation failed:\n  - " + errors.join("\n  - "));
     }
