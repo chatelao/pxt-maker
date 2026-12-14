@@ -577,6 +577,7 @@
         "debugger": true,
         "print": true,
         "chooseBoardOnNewProject": true,
+        "shareHomepageContent": true,
         "lightToc": true,
         "instructions": true,
         "docMenu": [
