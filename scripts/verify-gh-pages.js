@@ -705,6 +705,7 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
         ];
         for (const dl of deepLinks) {
             try {
+                await call("Page.navigate", { url: "about:blank" });
                 await call("Page.navigate", { url: dl.url });
                 await dl.check();
                 console.log(`  ✓ Deep link: ${dl.name}`);
