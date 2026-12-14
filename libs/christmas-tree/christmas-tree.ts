@@ -301,6 +301,61 @@ namespace christmasTree {
         }
     }
 
+    function parseHexNibble(ch: number): number {
+        if (ch >= 48 && ch <= 57) return ch - 48;
+        if (ch >= 97 && ch <= 102) return ch - 87;
+        if (ch >= 65 && ch <= 70) return ch - 55;
+        return 0;
+    }
+
+    //% blockHidden=true
+    //% blockId=xmas_tree_colors_editor block="$colors"
+    //% colors.fieldEditor="christmastree"
+    //% colors.fieldOptions.decompileLiterals=true
+    //% shim=TD_ID
+    export function treeColorsEditor(colors: string): string {
+        return colors;
+    }
+
+    /**
+     * Setzt explizit die Farben aller 60 LEDs im Puffer (noch ohne show()).
+     */
+    export function setColors(colors: string): void {
+        ensureTree();
+        if (!colors) {
+            clear();
+            return;
+        }
+        const len = colors.length;
+        for (let i = 0; i < NUM_PIXELS; i++) {
+            const base = i * 6;
+            const phys = mapIndex(i) * 3;
+            if (base + 5 < len) {
+                const r = (parseHexNibble(colors.charCodeAt(base)) << 4) | parseHexNibble(colors.charCodeAt(base + 1));
+                const g = (parseHexNibble(colors.charCodeAt(base + 2)) << 4) | parseHexNibble(colors.charCodeAt(base + 3));
+                const b = (parseHexNibble(colors.charCodeAt(base + 4)) << 4) | parseHexNibble(colors.charCodeAt(base + 5));
+                _shadow[phys] = r;
+                _shadow[phys + 1] = g;
+                _shadow[phys + 2] = b;
+            } else {
+                _shadow[phys] = 0;
+                _shadow[phys + 1] = 0;
+                _shadow[phys + 2] = 0;
+            }
+        }
+    }
+
+    /**
+     * Setzt explizit die Farben aller 60 LEDs und zeigt den Tannenbaum an.
+     */
+    //% blockId=xmas_show_colors
+    //% block="Tannenbaum LEDs zeigen %colors=xmas_tree_colors_editor"
+    //% group="LEDs" weight=92
+    export function showColors(colors: string): void {
+        setColors(colors);
+        show();
+    }
+
     /**
      * Loescht alle 60 LEDs im Puffer (auf Schwarz).
      */
