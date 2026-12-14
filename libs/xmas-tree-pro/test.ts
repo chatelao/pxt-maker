@@ -10,4 +10,7 @@ christmasTree.onButtonPressed(TreeButton.A, () => {
 });
 
 radio.setGroup(42);
-serial.writeLine("Christmas Tree ESP32-C6 OK");
+settings.writeNumber("xmas_boot_ok", 1);
+if (settings.readNumber("xmas_boot_ok") === 1) {
+    serial.writeLine("Christmas Tree ESP32-C6 OK");
+}
