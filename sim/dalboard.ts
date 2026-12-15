@@ -226,6 +226,8 @@ namespace pxsim {
             }), opts);
 
             document.body.innerHTML = ""; // clear children
+            document.body.style.display = "";
+            document.body.style.flexDirection = "";
             document.body.appendChild(this.view = this.viewHost.getView());
 
             this.accelerometerState.attachEvents(this.view);
