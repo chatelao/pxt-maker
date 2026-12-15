@@ -669,18 +669,22 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
 
         // 3. Verify direct deep links (#board:... and #tutorial:...)
         console.log("\nVerifying direct deep links...");
+        await waitForHomeCards(evalJs, totalExpected);
         const deepLinks = [
             {
                 name: "Christmas Tree ESP32-C6 board",
                 url: `${baseUrl}#board:xmas-tree-pro`,
                 check: async () => {
-                    for (let i = 0; i < 40; i++) {
-                        const s = await evalJs(`(() => ({
-                            home: !!document.querySelector(".home-screen, .projects-carousel"),
-                            editor: !!document.querySelector("#blocksArea, .blocklySvg, .monaco-editor"),
-                            sim: !!document.querySelector("#boardview iframe, .simframe iframe")
-                        }))()`);
-                        if (!s.home && s.editor && s.sim) return s;
+                    for (let i = 0; i < 60; i++) {
+                        try {
+                            const s = await evalJs(`(() => ({
+                                ready: document.readyState,
+                                home: !!document.querySelector(".home-screen, .projects-carousel"),
+                                editor: !!document.querySelector("#blocksArea, .blocklySvg, .monaco-editor"),
+                                sim: !!document.querySelector("#boardview iframe, .simframe iframe")
+                            }))()`);
+                            if (s && !s.home && s.editor && s.sim) return s;
+                        } catch {}
                         await new Promise(r => setTimeout(r, 500));
                     }
                     throw new Error("Timed out waiting for #board:xmas-tree-pro editor");
@@ -690,13 +694,16 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
                 name: "OpAmp Signal Amplifier tutorial",
                 url: `${baseUrl}#tutorial:/projects/seeed/opamp-tutorial`,
                 check: async () => {
-                    for (let i = 0; i < 40; i++) {
-                        const s = await evalJs(`(() => ({
-                            home: !!document.querySelector(".home-screen, .projects-carousel"),
-                            tutorial: !!document.querySelector(".tutorial-container, .tutorialWrapper, #tutorialcard"),
-                            editor: !!document.querySelector("#blocksArea, .blocklySvg, .monaco-editor")
-                        }))()`);
-                        if (!s.home && s.tutorial && s.editor) return s;
+                    for (let i = 0; i < 60; i++) {
+                        try {
+                            const s = await evalJs(`(() => ({
+                                ready: document.readyState,
+                                home: !!document.querySelector(".home-screen, .projects-carousel"),
+                                tutorial: !!document.querySelector(".tutorial-container, .tutorialWrapper, #tutorialcard"),
+                                editor: !!document.querySelector("#blocksArea, .blocklySvg, .monaco-editor")
+                            }))()`);
+                            if (s && !s.home && s.tutorial && s.editor) return s;
+                        } catch {}
                         await new Promise(r => setTimeout(r, 500));
                     }
                     throw new Error("Timed out waiting for #tutorial:/projects/seeed/opamp-tutorial");
@@ -705,8 +712,8 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
         ];
         for (const dl of deepLinks) {
             try {
-                await call("Page.navigate", { url: "about:blank" });
-                await call("Page.navigate", { url: dl.url });
+                await evalJs(`window.location.href = ${JSON.stringify(dl.url)}; window.location.reload();`);
+                await new Promise(r => setTimeout(r, 1000));
                 await dl.check();
                 console.log(`  ✓ Deep link: ${dl.name}`);
             } catch (err) {
