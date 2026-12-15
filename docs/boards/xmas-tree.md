@@ -3,9 +3,7 @@
 The **Christmas Tree RP2040** is a standalone 60-LED WS2812B Christmas Tree PCB powered by a **Seeed Studio XIAO RP2040** baseboard (133 MHz dual-core ARM Cortex-M0+, 264 KB SRAM, 2 MB Flash).
 
 ```sim
-christmasTree.initTree(TreeType.PCB, 80, true)
-christmasTree.fillSegment(TreeSegment.Star, 0xffd700)
-christmasTree.show()
+christmasTree.fillVirtualSegment(VirtualTreeSegment.BoughMid, Colors.Yellow)
 ```
 
 ```package
