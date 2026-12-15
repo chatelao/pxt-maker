@@ -1,6 +1,6 @@
-# MakeCode Maker [![Actions Status](https://github.com/microsoft/pxt-maker/workflows/pxt-buildtarget/badge.svg)](https://github.com/microsoft/pxt-maker/actions)
+# MakeCode Maker
 
-This is an experimental code editor for maker boards - try it at https://maker.makecode.com.
+This is an experimental code editor for maker boards - try it at https://chatelao.github.io/pxt-maker.
 
 * [Read the docs](https://maker.makecode.com/about)
 
