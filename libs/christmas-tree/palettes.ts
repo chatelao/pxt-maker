@@ -364,8 +364,9 @@ namespace christmasTree {
     ): void {
         for (let i = 0; i < NUM_PIXELS; i++) {
             const pal = i >= 50 ? starPalette : branchPalette;
-            setPixel(i, computeOneTwinkle(ms, i, pal, speed, density, true, bgColor));
+            setPixelRaw(i, computeOneTwinkle(ms, i, pal, speed, density, true, bgColor));
         }
+        maybeAutoShow();
     }
 
     /**

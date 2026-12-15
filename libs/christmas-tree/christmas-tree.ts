@@ -108,6 +108,7 @@ namespace christmasTree {
 
     let _treeType: TreeType = TreeType.PCB;
     let _gammaEnabled: boolean = true;
+    let _autoShow: boolean = true;
     let _brightness: number = 77; // ~0.3 * 255
     let _shadow: Buffer = null;
     let _sendBuf: Buffer = null;
@@ -160,23 +161,43 @@ namespace christmasTree {
      * @param treeType Bauform des Baums (PCB oder Holz), eg: TreeType.PCB
      * @param brightness Helligkeit 0..255, eg: 77
      * @param gamma CIE-L* Gamma- & Weissabgleich-Korrektur, eg: true
+     * @param autoShow Automatisch nach jeder Aenderung anzeigen, eg: true
      */
     //% blockId=xmas_init_tree
-    //% block="Tannenbaum initialisieren Typ %treeType|Helligkeit %brightness||CIE-Gamma %gamma"
+    //% block="Tannenbaum initialisieren Typ %treeType|Helligkeit %brightness||CIE-Gamma %gamma|Auto-Show %autoShow"
     //% brightness.min=0 brightness.max=255 brightness.defl=77
     //% gamma.defl=true
+    //% autoShow.defl=true
     //% parts="christmastree"
     //% group="Setup" weight=100
-    export function initTree(treeType: TreeType = TreeType.PCB, brightness: number = 77, gamma: boolean = true): void {
+    export function initTree(treeType: TreeType = TreeType.PCB, brightness: number = 77, gamma: boolean = true, autoShow: boolean = true): void {
         _treeType = treeType;
         _brightness = Math.max(0, Math.min(255, brightness | 0));
         _gammaEnabled = !!gamma;
+        _autoShow = !!autoShow;
         buildCieLuts();
         if (!_shadow) {
             _shadow = pins.createBuffer(NUM_PIXELS * 3);
         }
         if (!_sendBuf) {
             _sendBuf = pins.createBuffer(NUM_PIXELS * 3);
+        }
+    }
+
+    /**
+     * Aktiviert oder deaktiviert das automatische Anzeigen nach jeder Aenderung.
+     */
+    //% blockId=xmas_set_auto_show
+    //% block="Tannenbaum Auto-Show %enabled"
+    //% enabled.defl=true
+    //% group="Setup" weight=84 advanced=true
+    export function setAutoShow(enabled: boolean): void {
+        _autoShow = !!enabled;
+    }
+
+    export function maybeAutoShow(): void {
+        if (_autoShow) {
+            show();
         }
     }
 
@@ -207,6 +228,7 @@ namespace christmasTree {
     export function setBrightness(brightness: number): void {
         ensureTree();
         _brightness = Math.max(0, Math.min(255, brightness | 0));
+        maybeAutoShow();
     }
 
     /**
@@ -216,14 +238,7 @@ namespace christmasTree {
         return _brightness;
     }
 
-    /**
-     * Setzt eine einzelne LED (0..59) im Puffer (noch ohne show()).
-     */
-    //% blockId=xmas_set_pixel
-    //% block="setze LED %index|auf %color=colorNumberPicker"
-    //% index.min=0 index.max=59
-    //% group="LEDs" weight=85
-    export function setPixel(index: number, color: number): void {
+    export function setPixelRaw(index: number, color: number): void {
         ensureTree();
         index = index | 0;
         if (index < 0 || index >= NUM_PIXELS) return;
@@ -234,6 +249,18 @@ namespace christmasTree {
         _shadow[phys] = r;
         _shadow[phys + 1] = g;
         _shadow[phys + 2] = b;
+    }
+
+    /**
+     * Setzt eine einzelne LED (0..59) im Puffer.
+     */
+    //% blockId=xmas_set_pixel
+    //% block="setze LED %index|auf %color=colorNumberPicker"
+    //% index.min=0 index.max=59
+    //% group="LEDs" weight=85
+    export function setPixel(index: number, color: number): void {
+        setPixelRaw(index, color);
+        maybeAutoShow();
     }
 
     /**
@@ -264,6 +291,7 @@ namespace christmasTree {
         for (let i = 0; i < NUM_PIXELS * 3; i++) {
             _shadow[i] = (_shadow[i] * s) >> 8;
         }
+        maybeAutoShow();
     }
 
     /**
@@ -281,10 +309,11 @@ namespace christmasTree {
         _shadow[phys] = Math.max(0, Math.min(255, r | 0));
         _shadow[phys + 1] = Math.max(0, Math.min(255, g | 0));
         _shadow[phys + 2] = Math.max(0, Math.min(255, b | 0));
+        maybeAutoShow();
     }
 
     /**
-     * Faerbt alle 60 LEDs im Puffer.
+     * Faerbt alle 60 LEDs.
      */
     //% blockId=xmas_fill
     //% block="alle LEDs fuellen mit %color=colorNumberPicker"
@@ -299,6 +328,7 @@ namespace christmasTree {
             _shadow[i + 1] = g;
             _shadow[i + 2] = b;
         }
+        maybeAutoShow();
     }
 
     function parseHexNibble(ch: number): number {
@@ -323,7 +353,7 @@ namespace christmasTree {
     export function setColors(colors: string): void {
         ensureTree();
         if (!colors) {
-            clear();
+            _shadow.fill(0);
             return;
         }
         const len = colors.length;
@@ -357,7 +387,7 @@ namespace christmasTree {
     }
 
     /**
-     * Loescht alle 60 LEDs im Puffer (auf Schwarz).
+     * Loescht alle 60 LEDs (auf Schwarz).
      */
     //% blockId=xmas_clear
     //% block="Tannenbaum loeschen"
@@ -365,6 +395,7 @@ namespace christmasTree {
     export function clear(): void {
         ensureTree();
         _shadow.fill(0);
+        maybeAutoShow();
     }
 
     /**
@@ -372,7 +403,7 @@ namespace christmasTree {
      */
     //% blockId=xmas_show
     //% block="Tannenbaum anzeigen"
-    //% group="LEDs" weight=95
+    //% group="LEDs" weight=95 advanced=true
     export function show(): void {
         ensureTree();
         const lvl = _brightness / 255.0;
@@ -396,7 +427,7 @@ namespace christmasTree {
     }
 
     /**
-     * Faerbt ein physisches Segment (ohne show()).
+     * Faerbt ein physisches Segment.
      */
     //% blockId=xmas_fill_segment
     //% block="Physisches Segment %segment|fuellen mit %color=colorNumberPicker"
@@ -408,8 +439,9 @@ namespace christmasTree {
         const start = SEGMENT_STARTS[s];
         const end = SEGMENT_ENDS[s];
         for (let i = start; i < end; i++) {
-            setPixel(i, color);
+            setPixelRaw(i, color);
         }
+        maybeAutoShow();
     }
 
     /**
@@ -431,7 +463,7 @@ namespace christmasTree {
     }
 
     /**
-     * Faerbt ein virtuelles Segment (inkl. Stern Innen / Stern Aussen, ohne show()).
+     * Faerbt ein virtuelles Segment (inkl. Stern Innen / Stern Aussen).
      */
     //% blockId=xmas_fill_vsegment
     //% block="Den %segment|fuellen mit %color=colorNumberPicker"
@@ -442,8 +474,9 @@ namespace christmasTree {
         if (s < 0 || s >= VSEG_LISTS.length) return;
         const list = VSEG_LISTS[s];
         for (let k = 0; k < list.length; k++) {
-            setPixel(list[k], color);
+            setPixelRaw(list[k], color);
         }
+        maybeAutoShow();
     }
 
     /**
