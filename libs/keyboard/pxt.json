@@ -1,7 +1,6 @@
 {
     "additionalFilePath": "../../node_modules/pxt-common-packages/libs/keyboard",
     "disablesVariants": [
-        "microbitv2",
         "esp32",
         "esp32s2",
         "esp32c6",

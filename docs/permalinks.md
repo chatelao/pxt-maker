@@ -11,7 +11,7 @@ Base URL: `https://chatelao.github.io/pxt-maker/`
 | **Board (new project)** | `#board:<boardId>` | `#board:xmas-tree-pro` |
 | **Board + editor** | `#board:<blocks\|js\|py>:<boardId>` | `#board:js:seeed-xiao-esp32c6` |
 | **Board + modules** | `#board:<boardId>+<mod1>,<mod2>` | `#board:seeed-xiao-esp32c6+neopixel,servos` |
-| **Template** | `#template:<docPath>` | `#template:/projects/microbit/flashing-heart` |
+| **Template** | `#template:<docPath>` | `#template:/projects/seeed/opamp-tutorial` |
 | **Tutorial** | `#tutorial:<docPath>` | `#tutorial:/projects/seeed/opamp-tutorial` |
 | **Example** | `#example:<docPath>` | `#example:/projects/seeed/comparator-tutorial` |
 | **Query fallback** | `?board=<id>&ext=<m1,m2>` / `?tutorial=<path>` | `?board=xmas-tree-pro` |

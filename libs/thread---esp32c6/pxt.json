@@ -6,7 +6,6 @@
         "nrf52832",
         "nrf52833",
         "nrf52840",
-        "microbitv2",
         "stm32f103",
         "stm32f401",
         "esp32",
