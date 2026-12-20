@@ -427,6 +427,71 @@ namespace christmasTree {
     }
 
     /**
+     * Animiert die Helligkeit der aktuellen LED-Farben zum Zeitpunkt ms (ohne den Grundpuffer zu veraendern).
+     */
+    export function sparkleAt(ms: number, speed: number = 4, intensity: number = 60): void {
+        ensureTree();
+        const sp = Math.max(0, Math.min(8, speed | 0));
+        const amp = Math.max(0, Math.min(100, intensity | 0)) / 100.0;
+        const minLevel = 1.0 - amp;
+        const lvl = _brightness / 255.0;
+        const msInt = ms | 0;
+        const myClock30 = (msInt >>> (8 - sp)) & 0x3fffffff;
+
+        for (let i = 0; i < NUM_PIXELS; i++) {
+            const off = i * 3;
+            const r = _shadow[off];
+            const g = _shadow[off + 1];
+            const b = _shadow[off + 2];
+            if (r == 0 && g == 0 && b == 0) {
+                _sendBuf[off] = 0;
+                _sendBuf[off + 1] = 0;
+                _sendBuf[off + 2] = 0;
+                continue;
+            }
+
+            let prng16 = ((i + 1) * 2053 + 1384) & 0xffff;
+            const clockOffset = prng16;
+            prng16 = (prng16 * 2053 + 1384) & 0xffff;
+            const speedMult = ((((prng16 & 0xff) >> 4) + (prng16 & 0x0f)) & 0x0f) + 8;
+
+            const myClock = ((Math.imul(myClock30, speedMult) >>> 3) + clockOffset) >>> 0;
+            const phase = myClock & 0xff;
+            const wave = attackDecayWave8(phase) / 255.0;
+            const factor = minLevel + amp * wave;
+
+            if (_gammaEnabled) {
+                const scale = lvl * factor;
+                // GRB order for WS2812B
+                _sendBuf[off] = _lutG[Math.min(255, Math.round(g * scale))];
+                _sendBuf[off + 1] = _lutR[Math.min(255, Math.round(r * scale))];
+                _sendBuf[off + 2] = _lutB[Math.min(255, Math.round(b * scale))];
+            } else {
+                const bri = Math.max(0, Math.min(255, Math.round(_brightness * factor)));
+                _sendBuf[off] = (g * bri) >> 8;
+                _sendBuf[off + 1] = (r * bri) >> 8;
+                _sendBuf[off + 2] = (b * bri) >> 8;
+            }
+        }
+        light.sendBuffer(pins.D10, undefined, NeoPixelMode.RGB, _sendBuf);
+    }
+
+    /**
+     * Animiert die Helligkeit der aktuellen LED-Farben (z. B. funkelnde Sterne oder Feuer),
+     * ohne das statische Grundmuster zu veraendern. Fuer die Endlosschleife gedacht.
+     * @param speed Tempo der Animation (0..8), eg: 4
+     * @param intensity Staerke der Helligkeitsschwankung (0..100), eg: 60
+     */
+    //% blockId=xmas_sparkle
+    //% block="Tannenbaum funkeln Tempo %speed|Staerke %intensity"
+    //% speed.min=0 speed.max=8 speed.defl=4
+    //% intensity.min=0 intensity.max=100 intensity.defl=60
+    //% group="LEDs" weight=90
+    export function sparkle(speed: number = 4, intensity: number = 60): void {
+        sparkleAt(control.millis(), speed, intensity);
+    }
+
+    /**
      * Faerbt ein physisches Segment.
      */
     //% blockId=xmas_fill_segment
