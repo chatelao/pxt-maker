@@ -45,3 +45,37 @@ forever(function () {
     pause(30)
 })
 ```
+
+## Example: Web Microphone Equalizer
+
+Starts a Web Dashboard with a microphone analyzer. Browser microphone permission is only requested when the user clicks **Enable Microphone** on the dashboard. The 5 audible frequency bands drive the 5 segments of the Christmas Tree, and buttons A/B raise or lower brightness using `christmasTree.getBrightness()`.
+
+```typescript
+christmasTree.initTree(TreeType.PCB, 120, false)
+web.startWebDashboard("Equalizer")
+
+christmasTree.onButtonPressed(TreeButton.A, function () {
+    christmasTree.setBrightness(christmasTree.getBrightness() + 25)
+})
+
+christmasTree.onButtonPressed(TreeButton.B, function () {
+    christmasTree.setBrightness(christmasTree.getBrightness() - 25)
+})
+
+function scaleColor(rgb: number, level: number): number {
+    const f = Math.max(0, Math.min(255, level)) / 255
+    const r = Math.round(((rgb >> 16) & 0xff) * f)
+    const g = Math.round(((rgb >> 8) & 0xff) * f)
+    const b = Math.round((rgb & 0xff) * f)
+    return (r << 16) | (g << 8) | b
+}
+
+web.onAudioBandChanged("Microphone", web.AudioBand.Volume, function (level) {
+    christmasTree.fillSegment(TreeSegment.BoughLow, scaleColor(0xff2424, web.audioLevel("Microphone", web.AudioBand.SubBass)))
+    christmasTree.fillSegment(TreeSegment.BoughMid, scaleColor(0xff8c00, web.audioLevel("Microphone", web.AudioBand.Bass)))
+    christmasTree.fillSegment(TreeSegment.BoughHigh, scaleColor(0x22c55e, web.audioLevel("Microphone", web.AudioBand.Midrange)))
+    christmasTree.fillSegment(TreeSegment.Stem, scaleColor(0x06b6d4, web.audioLevel("Microphone", web.AudioBand.Presence)))
+    christmasTree.fillSegment(TreeSegment.Star, scaleColor(0xa855f7, web.audioLevel("Microphone", web.AudioBand.Brilliance)))
+    christmasTree.show()
+})
+```

@@ -234,6 +234,9 @@ namespace christmasTree {
     /**
      * Gibt die aktuelle Helligkeit (0..255) zurueck.
      */
+    //% blockId=xmas_get_brightness
+    //% block="Tannenbaum Helligkeit"
+    //% group="Setup" weight=84
     export function getBrightness(): number {
         return _brightness;
     }
