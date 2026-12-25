@@ -12,7 +12,8 @@
     "core": true,
     "compileServiceVariant": "stm32c5",
     "dependencies": {
-        "core---stm32c5": "file:../core---stm32c5"
+        "core---stm32c5": "file:../core---stm32c5",
+        "can---stm32c5": "file:../can---stm32c5"
     },
     "public": true,
     "weight": 1004,
@@ -22,6 +23,8 @@
         "pind0",
         "pind1",
         "i2c",
-        "spi"
+        "spi",
+        "can",
+        "fdcan"
     ]
 }
