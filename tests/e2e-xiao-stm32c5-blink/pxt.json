@@ -1,0 +1,10 @@
+{
+    "name": "xiao-stm32c5-blink-e2e",
+    "dependencies": {
+        "seeed-xiao-stm32c5": "file:../../libs/seeed-xiao-stm32c5"
+    },
+    "description": "End-to-end XIAO STM32C5 firmware test (LED, ADC, TIM2 PWM, PE2 D8, FDCAN2)",
+    "files": [
+        "main.ts"
+    ]
+}

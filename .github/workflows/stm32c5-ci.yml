@@ -71,8 +71,14 @@ jobs:
           node -e 'const fs=require("fs"); const t=JSON.parse(fs.readFileSync("pxtarget.json","utf8")); t.versions={target:"0.15.80",pxt:"13.3.3"}; t.bundledpkgs={}; fs.writeFileSync("built/target.json", JSON.stringify(t, null, 2));'
           node tests/xiao-stm32c5-verify.js
 
-      - name: Install Unicorn Cortex-M33 emulator & test generated UF2
+      - name: Build E2E XIAO STM32C5 user app (CAN FD + LED + ADC + PWM + PE2)
+        working-directory: pxt-maker/tests/e2e-xiao-stm32c5-blink
+        run: |
+          PXT_FORCE_LOCAL=1 PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant stm32c5
+
+      - name: Install Unicorn Cortex-M33 emulator & test generated UF2s
         working-directory: pxt-maker
         run: |
           python3 -m pip install --quiet unicorn
-          python3 tests/emu-xiao-stm32c5.py libs/seeed-xiao-stm32c5/built/binary.uf2
+          PYTHONDONTWRITEBYTECODE=1 python3 tests/emu-xiao-stm32c5.py libs/seeed-xiao-stm32c5/built/binary.uf2
+          PYTHONDONTWRITEBYTECODE=1 python3 tests/emu-xiao-stm32c5.py --expect-app tests/e2e-xiao-stm32c5-blink/built/binary.uf2

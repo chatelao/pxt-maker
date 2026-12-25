@@ -1,3 +1,6 @@
 {
-    "additionalFilePath": "../../node_modules/pxt-common-packages/libs/can---stm32c5"
+    "additionalFilePath": "../../node_modules/pxt-common-packages/libs/can---stm32c5",
+    "dependencies": {
+        "core---stm32c5": "file:../core---stm32c5"
+    }
 }

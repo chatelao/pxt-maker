@@ -50,6 +50,9 @@ SCB_VTOR = 0xE000ED08
 # Exact STM32C5A3xx peripheral bases (from stm32c5a3xx.h v2.2.0)
 BASE_TIM2 = 0x40000000
 BASE_TIM5 = 0x40000C00
+BASE_FDCAN1 = 0x4000A400
+BASE_FDCAN2 = 0x4000A800
+BASE_SRAMCAN = 0x4000AC00
 BASE_TIM1 = 0x40012C00
 BASE_USART1 = 0x40013800
 BASE_FLASH_R = 0x40022000
@@ -126,6 +129,7 @@ class XiaoSTM32C5Emu:
         self.gpio_events = []  # (pin_name, value)
         self.uart_tx = bytearray()
         self.pwm_writes = []   # (tim_name, ch, val)
+        self.can_tx_frames = []  # (id, fd, data_bytes)
         self.adc_reads = 0
         self.vtor_writes = []
         self.tim5_cnt = 0
@@ -239,6 +243,20 @@ class XiaoSTM32C5Emu:
             self.pwm_writes.append(("TIM2", 4, value))
         elif addr == BASE_TIM1 + 0x34:
             self.pwm_writes.append(("TIM1", 1, value))
+        # FDCAN2 TXBAR write -> decode Bosch M_CAN TX element from Message RAM
+        elif addr == BASE_FDCAN2 + 0xCC and value:
+            for idx in range(3):
+                if value & (1 << idx):
+                    elem_addr = BASE_SRAMCAN + 0x350 + 0x278 + idx * 72
+                    raw = uc.mem_read(elem_addr, 72)
+                    t0, t1 = struct.unpack_from("<II", raw, 0)
+                    ext = (t0 & (1 << 30)) != 0
+                    can_id = (t0 & 0x1FFFFFFF) if ext else ((t0 >> 18) & 0x7FF)
+                    fd = (t1 & (1 << 21)) != 0
+                    dlc = (t1 >> 16) & 0x0F
+                    dlc_map = [0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 32, 48, 64]
+                    length = dlc_map[dlc]
+                    self.can_tx_frames.append((can_id, fd, bytes(raw[8 : 8 + length])))
 
     def _on_code(self, uc, addr, size, user_data):
         self.insn_count += 1
@@ -272,6 +290,7 @@ def main():
     parser = argparse.ArgumentParser(description="Emulate XIAO STM32C5 UF2 firmware in Unicorn Cortex-M33")
     parser.add_argument("uf2", help="Path to compiled binary.uf2")
     parser.add_argument("--max-insns", type=int, default=4_000_000)
+    parser.add_argument("--expect-app", action="store_true", help="Assert E2E user app peripheral activity (LED, PE2, ADC, PWM, FDCAN2)")
     args = parser.parse_args()
 
     emu = XiaoSTM32C5Emu(args.uf2)
@@ -289,17 +308,19 @@ def main():
         f"Emulation completed ({emu.stop_reason}): {emu.insn_count} insns, "
         f"wfi={emu.hit_wfi}, gpio_events={len(emu.gpio_events)}, "
         f"adc_reads={emu.adc_reads}, pwm_writes={len(emu.pwm_writes)}, "
-        f"uart_bytes={len(emu.uart_tx)}"
+        f"can_tx={len(emu.can_tx_frames)}, uart_bytes={len(emu.uart_tx)}"
     )
     print(f"  VTOR writes: {[hex(v) for v in emu.vtor_writes]}")
     print(f"  FLASH_ACR: 0x{emu.regs[BASE_FLASH_R]:x}, ICACHE_CR: 0x{emu.regs[BASE_ICACHE]:x}")
     print(f"  RCC_CR1: 0x{emu.regs[BASE_RCC]:x}, RCC_CFGR1: 0x{emu.regs[BASE_RCC + 0x1C]:x}")
     print(f"  Boot defaults: {emu.boot_defaults}")
     print(f"  Unique GPIOs toggled: {sorted(set(name for name, _ in emu.gpio_events))}")
+    if emu.can_tx_frames:
+        print(f"  FDCAN2 TX frames: {[(hex(i), fd, d.hex()) for i, fd, d in emu.can_tx_frames]}")
     if emu.uart_tx:
         print(f"  USART1 TX: {emu.uart_tx.decode('utf-8', errors='replace')!r}")
 
-    # Assertions proving real firmware execution on Cortex-M33
+    # Boot & hardware assertions
     assert APP_BASE in emu.vtor_writes, f"Expected SCB->VTOR = 0x{APP_BASE:08x}, got {emu.vtor_writes}"
     assert (emu.regs[BASE_FLASH_R] & 0x0F) == 4, f"Expected 4WS FLASH_ACR, got 0x{emu.regs[BASE_FLASH_R]:x}"
     assert (emu.regs[BASE_ICACHE] & 0x01) == 1, "Expected ICACHE enabled"
@@ -312,6 +333,19 @@ def main():
     assert (emu.gpio_odr[BASE_GPIOA] & (1 << 15)) == 0, "Expected PA15 (BAT_EN) LOW at boot"
     assert emu.regs[BASE_TIM5 + 0x28] > 0, "Expected TIM5 prescaler configured"
     assert (emu.regs[BASE_TIM5 + 0x00] & 0x01) == 1, "Expected TIM5 enabled"
+
+    if args.expect_app:
+        # User bytecode peripheral assertions
+        assert (emu.gpio_moder[BASE_GPIOB] & (3 << (12 * 2))) == (1 << (12 * 2)), "Expected PB12 (LED) configured as output"
+        assert ("PE2", 1) in emu.gpio_events, f"Expected PE2 (D8, pin 66) driven HIGH, got {emu.gpio_events}"
+        assert emu.adc_reads >= 1, f"Expected ADC1 read from A0, got {emu.adc_reads}"
+        assert any(t == "TIM2" and ch == 1 and v > 0 for t, ch, v in emu.pwm_writes), (
+            f"Expected TIM2_CH1 PWM write on D0, got {emu.pwm_writes}"
+        )
+        assert any(
+            cid == 0x123 and fd and data[:2] == b"\xca\x5e" for cid, fd, data in emu.can_tx_frames
+        ), f"Expected FDCAN2 FD TX frame 0x123 [ca5e...], got {emu.can_tx_frames}"
+        print("✔ E2E user app peripheral checks (PB12 LED, PE2 D8, ADC1, TIM2 PWM, FDCAN2 TX) PASSED!")
 
     print("✔ Unicorn Cortex-M33 STM32C5 firmware boot & hardware checks PASSED!")
 
