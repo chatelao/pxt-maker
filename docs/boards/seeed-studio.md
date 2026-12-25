@@ -23,6 +23,13 @@
 * cardType: template
 * imageUrl: /static/libs/seeed-xiao-ra4m1.svg
 
+---
+
+* name: Seeed Studio XIAO STM32C5
+* url: /boards/seeed-xiao-stm32c5
+* cardType: template
+* imageUrl: /static/libs/seeed-xiao-stm32c5.svg
+
 ### ~
 
 ## Tutorials

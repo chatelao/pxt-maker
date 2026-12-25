@@ -7,6 +7,7 @@
   * [Seeed Studio XIAO ESP32-C6](/boards/seeed-xiao-esp32c6)
   * [Seeed Studio XIAO RP2040](/boards/seeed-xiao-rp2040)
   * [Seeed Studio XIAO RA4M1](/boards/seeed-xiao-ra4m1)
+  * [Seeed Studio XIAO STM32C5](/boards/seeed-xiao-stm32c5)
   * [OpAmp Signal Amplifier](/projects/seeed/opamp-tutorial)
   * [Comparator Threshold Detector](/projects/seeed/comparator-tutorial)
 * [Raspberry](/boards/raspberry)

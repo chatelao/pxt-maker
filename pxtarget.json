@@ -15,6 +15,7 @@
         "libs/core---rp2040",
         "libs/core---rp2350",
         "libs/core---ra4m1",
+        "libs/core---stm32c5",
         "libs/core---samd",
         "libs/core---samd51",
         "libs/core---esp32",
@@ -112,6 +113,7 @@
         "libs/seeed-xiao-esp32c6",
         "libs/seeed-xiao-rp2040",
         "libs/seeed-xiao-ra4m1",
+        "libs/seeed-xiao-stm32c5",
         "libs/xmas-tree",
         "libs/xmas-tree-pro",
         "libs/rpi-pico",
@@ -501,6 +503,30 @@
                 },
                 "codalBinary": "XIAO-RA4M1",
                 "serviceId": "codal2ra4m1",
+                "dockerImage": "pext/arm:gcc12"
+            }
+        },
+        "stm32c5": {
+            "compile": {
+                "hasHex": true,
+                "useUF2": true,
+                "webUSB": false,
+                "flashChecksumAddr": 0,
+                "ramSize": 262144,
+                "flashEnd": 1048576,
+                "uf2Family": "0x00C5C5C5",
+                "deployFileMarker": "INFO_UF2.TXT",
+                "openocdScript": "source [find interface/cmsis-dap.cfg]; source [find target/stm32c5x.cfg]"
+            },
+            "compileService": {
+                "codalTarget": {
+                    "name": "codal-stm32c5",
+                    "url": "https://github.com/chatelao/codal-stm32c5",
+                    "branch": "v0.0.3",
+                    "type": "git"
+                },
+                "codalBinary": "XIAO-STM32C5",
+                "serviceId": "codal2stm32c5",
                 "dockerImage": "pext/arm:gcc12"
             }
         }

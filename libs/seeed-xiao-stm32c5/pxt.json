@@ -1,0 +1,27 @@
+{
+    "name": "seeed-xiao-stm32c5",
+    "description": "Support for Seeed Studio XIAO STM32C5",
+    "files": [
+        "README.md",
+        "device.d.ts",
+        "config.ts",
+        "init.ts",
+        "board.json",
+        "board.svg"
+    ],
+    "core": true,
+    "compileServiceVariant": "stm32c5",
+    "dependencies": {
+        "core---stm32c5": "file:../core---stm32c5"
+    },
+    "public": true,
+    "weight": 1004,
+    "features": [
+        "uf2",
+        "pinled",
+        "pind0",
+        "pind1",
+        "i2c",
+        "spi"
+    ]
+}
