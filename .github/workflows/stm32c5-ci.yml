@@ -5,19 +5,10 @@ on:
     branches:
       - main
       - master
-    paths:
-      - "pxtarget.json"
-      - "libs/core---stm32c5/**"
-      - "libs/seeed-xiao-stm32c5/**"
-      - "tests/xiao-stm32c5-verify.js"
-      - ".github/workflows/stm32c5-ci.yml"
   pull_request:
-    paths:
-      - "pxtarget.json"
-      - "libs/core---stm32c5/**"
-      - "libs/seeed-xiao-stm32c5/**"
-      - "tests/xiao-stm32c5-verify.js"
-      - ".github/workflows/stm32c5-ci.yml"
+    branches:
+      - main
+      - master
   workflow_dispatch:
 
 env:
@@ -79,3 +70,9 @@ jobs:
           mkdir -p built
           node -e 'const fs=require("fs"); const t=JSON.parse(fs.readFileSync("pxtarget.json","utf8")); t.versions={target:"0.15.80",pxt:"13.3.3"}; t.bundledpkgs={}; fs.writeFileSync("built/target.json", JSON.stringify(t, null, 2));'
           node tests/xiao-stm32c5-verify.js
+
+      - name: Install Unicorn Cortex-M33 emulator & test generated UF2
+        working-directory: pxt-maker
+        run: |
+          python3 -m pip install --quiet unicorn
+          python3 tests/emu-xiao-stm32c5.py libs/seeed-xiao-stm32c5/built/binary.uf2

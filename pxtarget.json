@@ -522,7 +522,7 @@
                 "codalTarget": {
                     "name": "codal-stm32c5",
                     "url": "https://github.com/chatelao/codal-stm32c5",
-                    "branch": "v0.0.3",
+                    "branch": "v0.0.4",
                     "type": "git"
                 },
                 "codalBinary": "XIAO-STM32C5",
