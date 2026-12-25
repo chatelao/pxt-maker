@@ -8,6 +8,7 @@
         "thermometer": "file:../thermometer",
         "lcd": "file:../lcd",
         "screen---st7735": "file:../screen---st7735",
-        "mixer---none": "file:../mixer---none"
+        "mixer---none": "file:../mixer---none",
+        "serial": "file:../serial"
     }
 }

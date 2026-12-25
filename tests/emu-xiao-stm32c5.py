@@ -338,14 +338,20 @@ def main():
         # User bytecode peripheral assertions
         assert (emu.gpio_moder[BASE_GPIOB] & (3 << (12 * 2))) == (1 << (12 * 2)), "Expected PB12 (LED) configured as output"
         assert ("PE2", 1) in emu.gpio_events, f"Expected PE2 (D8, pin 66) driven HIGH, got {emu.gpio_events}"
-        assert emu.adc_reads >= 1, f"Expected ADC1 read from A0, got {emu.adc_reads}"
+        assert ("PB8", 1) in emu.gpio_events, f"Expected PB8 (D11 rear pogo) driven HIGH, got {emu.gpio_events}"
+        assert ("PA15", 1) in emu.gpio_events and ("PA15", 0) in emu.gpio_events, (
+            f"Expected PA15 (BAT_EN) pulsed HIGH then LOW by battery.voltageMv(), got {emu.gpio_events}"
+        )
+        assert emu.adc_reads >= 17, f"Expected >=17 ADC1 reads (battery 16+1 + A0), got {emu.adc_reads}"
         assert any(t == "TIM2" and ch == 1 and v > 0 for t, ch, v in emu.pwm_writes), (
             f"Expected TIM2_CH1 PWM write on D0, got {emu.pwm_writes}"
         )
         assert any(
             cid == 0x123 and fd and data[:2] == b"\xca\x5e" for cid, fd, data in emu.can_tx_frames
         ), f"Expected FDCAN2 FD TX frame 0x123 [ca5e...], got {emu.can_tx_frames}"
-        print("✔ E2E user app peripheral checks (PB12 LED, PE2 D8, ADC1, TIM2 PWM, FDCAN2 TX) PASSED!")
+        uart_str = emu.uart_tx.decode("utf-8", errors="replace")
+        assert "XIAO-C5-OK:" in uart_str, f"Expected 'XIAO-C5-OK:' on USART1 TX, got {uart_str!r}"
+        print("✔ E2E user app peripheral checks (PB12 LED, PE2 D8, PB8 D11, PA15 Battery, ADC1, TIM2 PWM, FDCAN2 TX, USART1 TX) PASSED!")
 
     print("✔ Unicorn Cortex-M33 STM32C5 firmware boot & hardware checks PASSED!")
 

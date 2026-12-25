@@ -26,7 +26,8 @@ Quickly double-tap the **Reset** button on the XIAO STM32C5 to mount the `XIAOC5
 - `D6` / `D7`: USART1 (`TX` `PA9` / `RX` `PA10`)
 - `D8` / `D9` / `D10`: SPI3 (`SCK` `PE2` / `MISO` `PB0` / `MOSI` `PB15`)
 - `LED`: Green user LED (`PB12`, active-low)
-- Rear pads / onboard peripherals (Phase 2): `FDCAN2` (`PB5`/`PB13`, `CAN_STB` `PB14`), `LSM6DS3TR-C` (`I2C2` `PB4`/`PB3`, `INT1` `PC13`, heater `PA8`), battery monitor (`BAT_EN` `PA15`, `BAT_READ` `PA4`)
+- `D11`..`D15` (rear pogo pads): `FDCAN1` (`PB8`/`PB9`), `FDCAN2` (`PB5`/`PB13`), `CAN_STB` (`PB14`)
+- Onboard peripherals: `FDCAN2` + `TCAN3403-Q1` (`can` package), heated `LSM6DS3TR-C` IMU (`heated-imu` package: `I2C2` `PB4`/`PB3`, `INT1` `PC13`, heater `PA8`), LiPo battery monitor (`battery` package: `BAT_EN` `PA15`, `BAT_READ` `PA4`)
 
 ## See Also
 

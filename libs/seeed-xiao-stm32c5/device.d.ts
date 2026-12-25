@@ -24,6 +24,16 @@ declare namespace pins {
     const D9: DigitalInOutPin;
     //% fixedInstance shim=pxt::getPin(PIN_D10)
     const D10: DigitalInOutPin;
+    //% fixedInstance shim=pxt::getPin(PIN_D11)
+    const D11: DigitalInOutPin;
+    //% fixedInstance shim=pxt::getPin(PIN_D12)
+    const D12: DigitalInOutPin;
+    //% fixedInstance shim=pxt::getPin(PIN_D13)
+    const D13: DigitalInOutPin;
+    //% fixedInstance shim=pxt::getPin(PIN_D14)
+    const D14: DigitalInOutPin;
+    //% fixedInstance shim=pxt::getPin(PIN_D15)
+    const D15: DigitalInOutPin;
 
     //% fixedInstance shim=pxt::getPin(PIN_A0)
     const A0: AnalogInPin;

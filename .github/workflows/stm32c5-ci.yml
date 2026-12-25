@@ -82,3 +82,29 @@ jobs:
           python3 -m pip install --quiet unicorn
           PYTHONDONTWRITEBYTECODE=1 python3 tests/emu-xiao-stm32c5.py libs/seeed-xiao-stm32c5/built/binary.uf2
           PYTHONDONTWRITEBYTECODE=1 python3 tests/emu-xiao-stm32c5.py --expect-app tests/e2e-xiao-stm32c5-blink/built/binary.uf2
+
+      - name: Upload XIAO STM32C5 E2E ELF for Renode
+        uses: actions/upload-artifact@v4
+        with:
+          name: xiao-stm32c5-e2e-elf
+          path: pxt-maker/tests/e2e-xiao-stm32c5-blink/built/codal/build/XIAO-STM32C5
+
+  renode-emulation:
+    needs: verify
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    steps:
+      - name: Checkout pxt-maker
+        uses: actions/checkout@v4
+
+      - name: Download E2E ELF
+        uses: actions/download-artifact@v4
+        with:
+          name: xiao-stm32c5-e2e-elf
+          path: tests/e2e-xiao-stm32c5-blink/built/codal/build
+
+      - name: Run Renode Robot test suite (STM32C5 + MCAN2)
+        uses: antmicro/renode-test-action@main
+        with:
+          renode-revision: v1.15.3
+          tests-to-run: tests/renode/xiao_stm32c5.robot

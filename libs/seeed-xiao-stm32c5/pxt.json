@@ -13,7 +13,10 @@
     "compileServiceVariant": "stm32c5",
     "dependencies": {
         "core---stm32c5": "file:../core---stm32c5",
-        "can---stm32c5": "file:../can---stm32c5"
+        "serial": "file:../serial",
+        "can---stm32c5": "file:../can---stm32c5",
+        "heated-imu---stm32c5": "file:../heated-imu---stm32c5",
+        "battery---stm32c5": "file:../battery---stm32c5"
     },
     "public": true,
     "weight": 1004,
@@ -24,7 +27,10 @@
         "pind1",
         "i2c",
         "spi",
+        "serial",
         "can",
-        "fdcan"
+        "fdcan",
+        "imu",
+        "battery"
     ]
 }

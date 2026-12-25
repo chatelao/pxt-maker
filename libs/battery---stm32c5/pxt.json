@@ -1,0 +1,6 @@
+{
+    "additionalFilePath": "../../node_modules/pxt-common-packages/libs/battery---stm32c5",
+    "dependencies": {
+        "core---stm32c5": "file:../core---stm32c5"
+    }
+}

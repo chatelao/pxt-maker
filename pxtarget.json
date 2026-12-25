@@ -52,6 +52,10 @@
         "libs/analog-frontend---ra4m1",
         "libs/can",
         "libs/can---stm32c5",
+        "libs/heated-imu",
+        "libs/heated-imu---stm32c5",
+        "libs/battery",
+        "libs/battery---stm32c5",
         "libs/switch",
         "libs/accelerometer",
         "libs/microphone",
@@ -524,7 +528,7 @@
                 "codalTarget": {
                     "name": "codal-stm32c5",
                     "url": "https://github.com/chatelao/codal-stm32c5",
-                    "branch": "v0.1.0",
+                    "branch": "v0.2.1",
                     "type": "git"
                 },
                 "codalBinary": "XIAO-STM32C5",

@@ -30,12 +30,14 @@ namespace config {
     // Onboard User LED (green, active-low on PB12)
     export const PIN_LED = DAL.PB_12 | DAL.CFG_PIN_CONFIG_ACTIVE_LO
 
-    // Rear pogo / onboard peripheral pins (reserved for Phase 2 drivers):
-    //   D11 = DAL.PB_8  (FDCAN1_RX)
-    //   D12 = DAL.PB_9  (FDCAN1_TX)
-    //   D13 = DAL.PB_5  (FDCAN2_RX, onboard TCAN3403-Q1)
-    //   D14 = DAL.PB_13 (FDCAN2_TX, onboard TCAN3403-Q1)
-    //   D15 = DAL.PB_14 (CAN_STB, active-high standby)
+    // Rear pogo pads D11..D15 (FDCAN1 / FDCAN2 / CAN_STB)
+    export const PIN_D11 = DAL.PB_8  // PB8  (FDCAN1_RX)
+    export const PIN_D12 = DAL.PB_9  // PB9  (FDCAN1_TX)
+    export const PIN_D13 = DAL.PB_5  // PB5  (FDCAN2_RX, onboard TCAN3403-Q1)
+    export const PIN_D14 = DAL.PB_13 // PB13 (FDCAN2_TX, onboard TCAN3403-Q1)
+    export const PIN_D15 = DAL.PB_14 // PB14 (CAN_STB, active-high standby)
+
+    // Onboard peripheral pins managed by dedicated CODAL drivers:
     //   BAT_EN = DAL.PA_15, BAT_READ = DAL.PA_4 (ADC1_IN4, VBAT / 2)
     //   IMU_SDA = DAL.PB_4 (I2C2_SDA), IMU_SCL = DAL.PB_3 (I2C2_SCL), IMU_INT = DAL.PC_13, IMU_HEATER = DAL.PA_8 (TIM1_CH1)
 }

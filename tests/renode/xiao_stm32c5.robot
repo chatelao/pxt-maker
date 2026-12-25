@@ -4,7 +4,7 @@ Suite Teardown    Teardown
 Test Setup        Reset Emulation
 
 *** Variables ***
-${ELF}            ${CURDIR}/../../libs/seeed-xiao-stm32c5/built/codal/build/XIAO-STM32C5
+${ELF}            ${CURDIR}/../e2e-xiao-stm32c5-blink/built/codal/build/XIAO-STM32C5
 ${REPL}           ${CURDIR}/xiao_stm32c5.repl
 
 *** Keywords ***
