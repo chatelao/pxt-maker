@@ -4,28 +4,28 @@
 
 ### ~ codecard
 
-* name: Seeed Studio XIAO ESP32-C6
+* name: XIAO ESP32-C6
 * url: /boards/seeed-xiao-esp32c6
 * cardType: template
 * imageUrl: /static/libs/seeed-xiao-esp32c6.svg
 
 ---
 
-* name: Seeed Studio XIAO RP2040
+* name: XIAO RP2040
 * url: /boards/seeed-xiao-rp2040
 * cardType: template
 * imageUrl: /static/libs/seeed-xiao-rp2040.svg
 
 ---
 
-* name: Seeed Studio XIAO RA4M1
+* name: XIAO RA4M1
 * url: /boards/seeed-xiao-ra4m1
 * cardType: template
 * imageUrl: /static/libs/seeed-xiao-ra4m1.svg
 
 ---
 
-* name: Seeed Studio XIAO STM32C5
+* name: XIAO STM32C5
 * url: /boards/seeed-xiao-stm32c5
 * cardType: template
 * imageUrl: /static/libs/seeed-xiao-stm32c5.svg
