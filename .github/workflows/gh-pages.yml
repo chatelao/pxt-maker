@@ -91,6 +91,14 @@ jobs:
           (cd libs/seeed-xiao-rp2040 && PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant rp2040)
           (cd libs/seeed-xiao-ra4m1 && PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant ra4m1)
           (cd libs/seeed-xiao-stm32c5 && PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant stm32c5)
+          # Ubuntu 24.04 GCC 13 emits .LVU debug views inside codal-core Timer.h's .data section; disable them for samd21 only.
+          SAMD_WRAP=$(mktemp -d)
+          trap 'rm -rf "$SAMD_WRAP"' EXIT
+          printf '#!/bin/sh\nexec %s "$@" -gno-variable-location-views -g0\n' "$(command -v arm-none-eabi-g++)" > "$SAMD_WRAP/arm-none-eabi-g++"
+          chmod +x "$SAMD_WRAP/arm-none-eabi-g++"
+          (cd libs/seeed-xiao-samd21 && PATH="$SAMD_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant samd21)
+          rm -rf "$SAMD_WRAP"
+          trap - EXIT
           (cd libs/xmas-tree && PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant rp2040)
           (cd libs/rpi-pico && PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant rp2040)
           (cd libs/rpi-pico2 && PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant rp2350)

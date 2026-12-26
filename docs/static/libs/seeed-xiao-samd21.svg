@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="500" height="375">
+  <rect width="320" height="240" fill="#ffffff"/>
+  <g transform="translate(72.5, 15)">
+    <!-- Black XIAO PCB -->
+    <rect x="7" y="18" width="161" height="186" rx="14" fill="#141619" stroke="#2a2e35" stroke-width="1.5"/>
+
+    <!-- USB-C Connector (top center) -->
+    <rect x="61" y="3" width="53" height="33" rx="5" fill="#dfe2e6" stroke="#a6acb5" stroke-width="1.2"/>
+    <rect x="64" y="3" width="47" height="28" rx="4" fill="#ebedf0"/>
+    <rect x="72" y="21" width="10" height="3.5" rx="1" fill="#b7bdc6"/>
+    <rect x="93" y="21" width="10" height="3.5" rx="1" fill="#b7bdc6"/>
+    <!-- USB-C SMD pads -->
+    <g fill="#d4af37">
+      <rect x="67" y="36" width="2.2" height="4" rx="0.5"/>
+      <rect x="71.5" y="36" width="2.2" height="4" rx="0.5"/>
+      <rect x="76" y="36" width="2.2" height="4" rx="0.5"/>
+      <rect x="80.5" y="36" width="2.2" height="4" rx="0.5"/>
+      <rect x="85" y="36" width="2.2" height="4" rx="0.5"/>
+      <rect x="89.5" y="36" width="2.2" height="4" rx="0.5"/>
+      <rect x="94" y="36" width="2.2" height="4" rx="0.5"/>
+      <rect x="98.5" y="36" width="2.2" height="4" rx="0.5"/>
+      <rect x="103" y="36" width="2.2" height="4" rx="0.5"/>
+      <rect x="107.5" y="36" width="2.2" height="4" rx="0.5"/>
+    </g>
+
+    <!-- RST Shorting Pads (top-left) -->
+    <rect x="27" y="22" width="5.5" height="9" rx="1.2" fill="#f0c419" stroke="#b8900b" stroke-width="0.6"/>
+    <rect x="35.5" y="22" width="5.5" height="9" rx="1.2" fill="#f0c419" stroke="#b8900b" stroke-width="0.6"/>
+    <text x="44" y="29" font-family="sans-serif" font-weight="bold" font-size="6.5" fill="#f0f2f5">RST</text>
+
+    <!-- PWR LED (left, green) -->
+    <rect x="27" y="37" width="8" height="4.5" rx="0.8" fill="#d0d7de"/>
+    <rect x="29" y="37.6" width="4" height="3.3" rx="0.4" fill="#4caf50"/>
+    <text x="31" y="49" font-family="sans-serif" font-weight="bold" font-size="5.5" fill="#d0d7de" text-anchor="middle">PWR</text>
+
+    <!-- Status LEDs (right: L yellow, RX blue, TX blue) -->
+    <rect x="139" y="24" width="8" height="4.5" rx="0.8" fill="#d0d7de"/>
+    <rect x="141" y="24.6" width="4" height="3.3" rx="0.4" fill="#fbc02d"/>
+    <text x="135" y="28.3" font-family="sans-serif" font-weight="bold" font-size="5.2" fill="#d0d7de" text-anchor="end">L</text>
+
+    <rect x="139" y="35" width="8" height="4.5" rx="0.8" fill="#d0d7de"/>
+    <rect x="141" y="35.6" width="4" height="3.3" rx="0.4" fill="#2979ff"/>
+    <text x="135" y="39.3" font-family="sans-serif" font-weight="bold" font-size="5.2" fill="#d0d7de" text-anchor="end">RX</text>
+
+    <rect x="139" y="46" width="8" height="4.5" rx="0.8" fill="#d0d7de"/>
+    <rect x="141" y="46.6" width="4" height="3.3" rx="0.4" fill="#2979ff"/>
+    <text x="135" y="50.3" font-family="sans-serif" font-weight="bold" font-size="5.2" fill="#d0d7de" text-anchor="end">TX</text>
+
+    <!-- Left & Right Castellated Gold Pads with White Drill Holes -->
+    <g fill="#f0c419" stroke="#b8900b" stroke-width="0.8">
+      <rect x="4" y="36" width="16" height="12" rx="6"/><circle cx="12" cy="42" r="3.6" fill="#ffffff" stroke="none"/>
+      <rect x="4" y="58" width="16" height="12" rx="6"/><circle cx="12" cy="64" r="3.6" fill="#ffffff" stroke="none"/>
+      <rect x="4" y="80" width="16" height="12" rx="6"/><circle cx="12" cy="86" r="3.6" fill="#ffffff" stroke="none"/>
+      <rect x="4" y="102" width="16" height="12" rx="6"/><circle cx="12" cy="108" r="3.6" fill="#ffffff" stroke="none"/>
+      <rect x="4" y="124" width="16" height="12" rx="6"/><circle cx="12" cy="130" r="3.6" fill="#ffffff" stroke="none"/>
+      <rect x="4" y="146" width="16" height="12" rx="6"/><circle cx="12" cy="152" r="3.6" fill="#ffffff" stroke="none"/>
+      <rect x="4" y="168" width="16" height="12" rx="6"/><circle cx="12" cy="174" r="3.6" fill="#ffffff" stroke="none"/>
+
+      <rect x="155" y="36" width="16" height="12" rx="6"/><circle cx="163" cy="42" r="3.6" fill="#ffffff" stroke="none"/>
+      <rect x="155" y="58" width="16" height="12" rx="6"/><circle cx="163" cy="64" r="3.6" fill="#ffffff" stroke="none"/>
+      <rect x="155" y="80" width="16" height="12" rx="6"/><circle cx="163" cy="86" r="3.6" fill="#ffffff" stroke="none"/>
+      <rect x="155" y="102" width="16" height="12" rx="6"/><circle cx="163" cy="108" r="3.6" fill="#ffffff" stroke="none"/>
+      <rect x="155" y="124" width="16" height="12" rx="6"/><circle cx="163" cy="130" r="3.6" fill="#ffffff" stroke="none"/>
+      <rect x="155" y="146" width="16" height="12" rx="6"/><circle cx="163" cy="152" r="3.6" fill="#ffffff" stroke="none"/>
+      <rect x="155" y="168" width="16" height="12" rx="6"/><circle cx="163" cy="174" r="3.6" fill="#ffffff" stroke="none"/>
+    </g>
+
+    <!-- Center White Silkscreen Header -->
+    <rect x="31" y="55" width="113" height="32" rx="2.5" fill="#ffffff"/>
+    <text x="87.5" y="70" font-family="sans-serif" font-weight="bold" font-size="13.5" fill="#111111" text-anchor="middle" letter-spacing="-0.3">seeed studio</text>
+    <text x="87.5" y="82" font-family="sans-serif" font-weight="bold" font-size="8.2" fill="#222222" text-anchor="middle">XIAO SAMD21</text>
+
+    <!-- Metal Shield / SAMD21G18 Chip -->
+    <rect x="52" y="96" width="71" height="54" rx="3" fill="#cfd5dc" stroke="#8f98a3" stroke-width="1"/>
+    <rect x="57" y="101" width="61" height="44" rx="2" fill="#dfe4ea"/>
+    <text x="87.5" y="121" font-family="sans-serif" font-weight="bold" font-size="8" fill="#1f242b" text-anchor="middle">SAMD21G18</text>
+    <text x="87.5" y="132" font-family="sans-serif" font-size="6" fill="#47505c" text-anchor="middle">Cortex-M0+ 48 MHz</text>
+
+    <!-- 32.768 kHz Crystal & SMD components -->
+    <rect x="42" y="160" width="22" height="10" rx="1.5" fill="#cbd5e1" stroke="#64748b" stroke-width="0.7"/>
+    <rect x="112" y="160" width="18" height="10" rx="1.5" fill="#23272e" stroke="#454c57" stroke-width="0.7"/>
+    <rect x="78" y="162" width="19" height="7" rx="1" fill="#b5835a" stroke="#7c5636" stroke-width="0.6"/>
+    <text x="87.5" y="182" font-family="sans-serif" font-size="5" fill="#9aa4b2" text-anchor="middle">48 MHz · 256 KB Flash</text>
+  </g>
+</svg>

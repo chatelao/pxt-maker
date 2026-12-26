@@ -30,6 +30,13 @@
 * cardType: template
 * imageUrl: /static/libs/seeed-xiao-stm32c5.svg
 
+---
+
+* name: XIAO SAMD21
+* url: /boards/seeed-xiao-samd21
+* cardType: template
+* imageUrl: /static/libs/seeed-xiao-samd21.svg
+
 ### ~
 
 ## Tutorials

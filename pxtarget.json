@@ -121,6 +121,7 @@
         "libs/seeed-xiao-rp2040",
         "libs/seeed-xiao-ra4m1",
         "libs/seeed-xiao-stm32c5",
+        "libs/seeed-xiao-samd21",
         "libs/xmas-tree",
         "libs/xmas-tree-pro",
         "libs/rpi-pico",

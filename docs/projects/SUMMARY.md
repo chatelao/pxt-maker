@@ -8,6 +8,7 @@
   * [XIAO RP2040](/boards/seeed-xiao-rp2040)
   * [XIAO RA4M1](/boards/seeed-xiao-ra4m1)
   * [XIAO STM32C5](/boards/seeed-xiao-stm32c5)
+  * [XIAO SAMD21](/boards/seeed-xiao-samd21)
   * [OpAmp Signal Amplifier](/projects/seeed/opamp-tutorial)
   * [Comparator Threshold Detector](/projects/seeed/comparator-tutorial)
 * [Raspberry](/boards/raspberry)
