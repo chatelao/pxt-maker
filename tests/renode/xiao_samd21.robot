@@ -19,8 +19,9 @@ Should Boot Relocate Vector Table And Drive XIAO SAMD21 GPIO Pins
     Create Machine
     Start Emulation
     Sleep              0.5s
-    ${vtor}=           Execute Command    cpu0 VectorTableOffset
-    Should Contain     ${vtor}    0x2000
+    ${vtor_s}=         Execute Command    cpu0 VectorTableOffset
+    ${vtor}=           Convert To Integer    ${vtor_s.strip()}    16
+    Should Be Equal As Integers    ${vtor}    0x2000
     ${pa_dir_s}=       Execute Command    sysbus ReadDoubleWord 0x41004400
     ${pa_out_s}=       Execute Command    sysbus ReadDoubleWord 0x41004410
     ${pb_dir_s}=       Execute Command    sysbus ReadDoubleWord 0x41004480

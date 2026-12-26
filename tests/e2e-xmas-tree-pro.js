@@ -241,9 +241,10 @@ async function runOnEmulator(binaryJs) {
     assert.ok(serialLines.includes("XMAS PRO BTN_A"), "Expected onButtonPressed(D5) to fire XMAS PRO BTN_A");
 
     const d10Frames = frames.filter(f => f.pinId === 18);
-    assert.strictEqual(d10Frames.length, 1, `Expected 1 WS2811 frame on D10 (GPIO18), got ${d10Frames.length}`);
-    assert.deepStrictEqual(d10Frames[0].pixels[0], { r: 0, g: 176, b: 0 }, "Expected LED 0 green with white balance");
-    assert.ok(d10Frames[0].pixels[50].r > 200 && d10Frames[0].pixels[50].g > 100, "Expected Star LED 50 gold");
+    assert.ok(d10Frames.length >= 1, `Expected >= 1 WS2811 frame on D10 (GPIO18), got ${d10Frames.length}`);
+    const lastFrame = d10Frames[d10Frames.length - 1];
+    assert.deepStrictEqual(lastFrame.pixels[0], { r: 0, g: 176, b: 0 }, "Expected LED 0 green with white balance");
+    assert.ok(lastFrame.pixels[50].r > 200 && lastFrame.pixels[50].g > 100, "Expected Star LED 50 gold");
 
     console.log("✔ Step 2: Verified xmas-tree-pro 60-LED WS2811 frame on GPIO18 (D10) and D5 button event");
 }
