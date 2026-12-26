@@ -122,7 +122,9 @@ async function compileSimulatorJs() {
     const fileSystem = loadPackageFiles(boardDir, "pxt_modules/seeed-xiao-esp32c6/");
     loadPackageFiles(lightDir, "pxt_modules/light/", new Set(), fileSystem);
     loadPackageFiles(path.join(commonLibsDir, "base"), "pxt_modules/base/", new Set(), fileSystem);
-    const baseBuiltDir = path.join(makerDir, "libs/base/built");
+    const baseBuiltDir = fs.existsSync(path.join(makerDir, "libs/base/built/pxt-core.d.ts"))
+        ? path.join(makerDir, "libs/base/built")
+        : path.resolve(makerDir, "../pxt/libs/pxt-common");
     fileSystem["pxt_modules/base/pxt-core.d.ts"] = fs.readFileSync(path.join(baseBuiltDir, "pxt-core.d.ts"), "utf8");
     fileSystem["pxt_modules/base/pxt-helpers.ts"] = fs.readFileSync(path.join(baseBuiltDir, "pxt-helpers.ts"), "utf8");
 

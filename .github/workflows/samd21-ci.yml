@@ -103,7 +103,11 @@ jobs:
           path: tests/e2e-xiao-samd21-blink/built/codal/build
 
       - name: Run Renode Robot test suite (SAMD21 Cortex-M0+)
-        uses: antmicro/renode-test-action@main
-        with:
-          renode-revision: v1.15.3
-          tests-to-run: tests/renode/xiao_samd21.robot
+        run: |
+          curl -fsSL https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o /tmp/renode.tar.gz
+          mkdir -p /tmp/renode
+          tar -xzf /tmp/renode.tar.gz -C /tmp/renode --strip-components=1
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-pip
+          python3 -m pip install --break-system-packages -q -r /tmp/renode/tests/requirements.txt
+          /tmp/renode/renode-test tests/renode/xiao_samd21.robot
