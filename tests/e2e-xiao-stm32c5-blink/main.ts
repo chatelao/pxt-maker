@@ -17,8 +17,11 @@ can.send(0x123, msg, false, true);
 let vbat = battery.voltageMv();
 imu.init();
 imu.enableHeater(false, 4000);
+comparator.setThresholdMv(ComparatorChannel.Comp0, 1650);
+comparator.start(ComparatorChannel.Comp0, ComparatorReference.InternalDAC, ComparatorFilter.Medium, false);
+let cmpOut = comparator.output(ComparatorChannel.Comp0);
 serial.redirect(pins.TX, pins.RX, BaudRate.BaudRate115200);
-serial.writeLine("XIAO-C5-OK:" + vbat);
+serial.writeLine("XIAO-C5-OK:" + vbat + ":" + (cmpOut ? "1" : "0"));
 
 pins.LED.digitalWrite(true);
 let adcVal = pins.A0.analogRead();

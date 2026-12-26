@@ -50,6 +50,7 @@
         "libs/thermometer",
         "libs/analog-frontend",
         "libs/analog-frontend---ra4m1",
+        "libs/analog-frontend---stm32c5",
         "libs/can",
         "libs/can---stm32c5",
         "libs/heated-imu",
@@ -528,7 +529,7 @@
                 "codalTarget": {
                     "name": "codal-stm32c5",
                     "url": "https://github.com/chatelao/codal-stm32c5",
-                    "branch": "v0.2.1",
+                    "branch": "v0.3.0",
                     "type": "git"
                 },
                 "codalBinary": "XIAO-STM32C5",

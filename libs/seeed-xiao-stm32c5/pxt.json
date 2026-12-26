@@ -16,7 +16,8 @@
         "serial": "file:../serial",
         "can---stm32c5": "file:../can---stm32c5",
         "heated-imu---stm32c5": "file:../heated-imu---stm32c5",
-        "battery---stm32c5": "file:../battery---stm32c5"
+        "battery---stm32c5": "file:../battery---stm32c5",
+        "analog-frontend---stm32c5": "file:../analog-frontend---stm32c5"
     },
     "public": true,
     "weight": 1004,
@@ -31,6 +32,8 @@
         "can",
         "fdcan",
         "imu",
-        "battery"
+        "battery",
+        "comparator",
+        "comp_dac_ref"
     ]
 }

@@ -50,6 +50,7 @@ SCB_VTOR = 0xE000ED08
 # Exact STM32C5A3xx peripheral bases (from stm32c5a3xx.h v2.2.0)
 BASE_TIM2 = 0x40000000
 BASE_TIM5 = 0x40000C00
+BASE_COMP1 = 0x40004000
 BASE_FDCAN1 = 0x4000A400
 BASE_FDCAN2 = 0x4000A800
 BASE_SRAMCAN = 0x4000AC00
@@ -62,6 +63,7 @@ BASE_GPIOB = 0x42020400
 BASE_GPIOC = 0x42020800
 BASE_GPIOE = 0x42021000
 BASE_ADC1 = 0x42028000
+BASE_DAC1 = 0x42028400
 BASE_RCC = 0x44020C00
 
 GPIO_NAMES = {
@@ -205,6 +207,13 @@ class XiaoSTM32C5Emu:
         # USART1->ISR: TXE always set
         elif addr == BASE_USART1 + 0x1C:
             uc.mem_write(addr, struct.pack("<I", 0x80))
+        # COMP1->SR: C1VAL high when enabled and mock input exceeds DAC1 threshold
+        elif addr == BASE_COMP1 + 0x00:
+            cfgr1 = self.regs[BASE_COMP1 + 0x0C]
+            val = 1 if (cfgr1 & 0x01) else 0
+            if cfgr1 & 0x08:  # POLARITY inverted
+                val ^= 1
+            uc.mem_write(addr, struct.pack("<I", val))
         # GPIO IDR: reflect ODR
         elif addr in (BASE_GPIOA + 0x10, BASE_GPIOB + 0x10, BASE_GPIOC + 0x10, BASE_GPIOE + 0x10):
             base = addr - 0x10
@@ -349,9 +358,13 @@ def main():
         assert any(
             cid == 0x123 and fd and data[:2] == b"\xca\x5e" for cid, fd, data in emu.can_tx_frames
         ), f"Expected FDCAN2 FD TX frame 0x123 [ca5e...], got {emu.can_tx_frames}"
+        assert (emu.regs[BASE_COMP1 + 0x0C] & 0x01) == 1, f"Expected COMP1 enabled, got CFGR1=0x{emu.regs[BASE_COMP1 + 0x0C]:x}"
+        assert (emu.regs[BASE_DAC1 + 0x00] & 0x01) == 1, f"Expected DAC1_CH1 enabled, got CR=0x{emu.regs[BASE_DAC1 + 0x00]:x}"
+        dac_code = emu.regs[BASE_DAC1 + 0x08] & 0x0FFF
+        assert 2000 <= dac_code <= 2100, f"Expected DAC1_DHR12R1 ~2048 for 1650mV, got {dac_code}"
         uart_str = emu.uart_tx.decode("utf-8", errors="replace")
-        assert "XIAO-C5-OK:" in uart_str, f"Expected 'XIAO-C5-OK:' on USART1 TX, got {uart_str!r}"
-        print("✔ E2E user app peripheral checks (PB12 LED, PE2 D8, PB8 D11, PA15 Battery, ADC1, TIM2 PWM, FDCAN2 TX, USART1 TX) PASSED!")
+        assert "XIAO-C5-OK:" in uart_str and ":1" in uart_str, f"Expected 'XIAO-C5-OK:<vbat>:1' on USART1 TX, got {uart_str!r}"
+        print(f"✔ E2E user app peripheral checks (PB12 LED, PE2 D8, PB8 D11, PA15 Battery, ADC1, TIM2 PWM, FDCAN2 TX, COMP1+DAC1={dac_code}, USART1 TX) PASSED!")
 
     print("✔ Unicorn Cortex-M33 STM32C5 firmware boot & hardware checks PASSED!")
 
