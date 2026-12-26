@@ -1,0 +1,88 @@
+// Renode platform description for Seeed Studio XIAO SAMD21 (ATSAMD21G18A)
+// Mirrors Renode's built-in platforms/cpus/atsamd21j17d-aft.repl with XIAO LEDs wired.
+
+flash0: Memory.MappedMemory @ sysbus 0x0000_0000
+    size: 0x40000
+
+dwt: Miscellaneous.DWT @ sysbus 0xE000_1000
+    frequency: 48_000_000
+
+sram0: Memory.MappedMemory @ sysbus 0x2000_0000
+    size: 0x8000
+
+nvic0: IRQControllers.NVIC @ {
+    sysbus new Bus.BusPointRegistration { address: 0xE000_E000; cpu: cpu0 }
+}
+    -> cpu0@0
+    systickFrequency: 48_000_000
+
+cpu0: CPU.CortexM @ sysbus
+    cpuType: "cortex-m0+"
+    nvic: nvic0
+    init:
+        PerformanceInMips 48
+
+rtc: Timers.SAMD21_RTC @ sysbus 0x4000_1400
+    IRQ -> nvic0@3
+
+gpio_a: GPIOPort.SAMD21_GPIO @ sysbus 0x4100_4400
+    17 -> userLed@0
+    18 -> rxLed@0
+    19 -> txLed@0
+
+gpio_b: GPIOPort.SAMD21_GPIO @ sysbus 0x4100_4480
+
+userLed: Miscellaneous.LED @ gpio_a
+    invert: true
+
+rxLed: Miscellaneous.LED @ gpio_a
+    invert: true
+
+txLed: Miscellaneous.LED @ gpio_a
+    invert: true
+
+gclk: Memory.ArrayMemory @ sysbus 0x40000C00
+    size: 0x20
+
+usart0: UART.SAMD5_UART @ sysbus 0x4200_0800
+    -> nvic0@9
+
+usart1: UART.SAMD5_UART @ sysbus 0x4200_0C00
+    -> nvic0@10
+
+usart2: UART.SAMD5_UART @ sysbus 0x4200_1000
+    -> nvic0@11
+
+tc3: Timers.SAMD21_Timer @ sysbus 0x4200_2C00
+    baseFrequency: 48_000_000
+    IRQ -> nvic0@18
+
+tc4: Timers.SAMD21_Timer @ sysbus 0x4200_3000
+    baseFrequency: 48_000_000
+    IRQ -> nvic0@19
+
+tc5: Timers.SAMD21_Timer @ sysbus 0x4200_3400
+    baseFrequency: 48_000_000
+    IRQ -> nvic0@20
+
+sysbus:
+    init:
+        Tag <0x40000000 0x08> "Peripheral Access Controller 0"
+        Tag <0x40000400 0x80> "Power Manager"
+        Tag <0x40000800 0x80> "System Control"
+        Tag <0x4000080C 0x4> "System Control: Power and Clocks Status" 0x0000FFFF
+        Tag <0x40001000 0x10> "Watchdog Timer"
+        Tag <0x40001800 0x40> "External Interrupt Controller"
+        Tag <0x41002000 0x2000> "Device Service Unit"
+        Tag <0x41004000 0x80> "Non-Volatile Memory Controller"
+        Tag <0x41004800 0x80> "Direct Memory Access Controller"
+        Tag <0x41005000 0x1000> "Universal Serial Bus"
+        Tag <0x41006000 0x1000> "Cortex-M0+ Micro-Trace Buffer"
+        Tag <0x42000400 0x80> "Event System Interface"
+        Tag <0x42002000 0x090> "Timer Counter Control 0"
+        Tag <0x42002400 0x090> "Timer Counter Control 1"
+        Tag <0x42002800 0x090> "Timer Counter Control 2"
+        Tag <0x42004000 0x80> "Analog Digital Converter"
+        Tag <0x42004400 0x40> "Analog Comparators"
+        Tag <0x42004800 0x10> "Digital Analog Converter"
+        Tag <0x42005000 0x40> "Inter-IC Sound Interface"

@@ -1,0 +1,109 @@
+name: XIAO SAMD21 CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+env:
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout pxt-maker
+        uses: actions/checkout@v4
+        with:
+          path: pxt-maker
+
+      - name: Checkout chatelao/pxt
+        uses: actions/checkout@v4
+        with:
+          repository: chatelao/pxt
+          ref: master
+          path: pxt
+
+      - name: Checkout chatelao/pxt-common-packages
+        uses: actions/checkout@v4
+        with:
+          repository: chatelao/pxt-common-packages
+          ref: master
+          path: pxt-common-packages
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install ARM GCC toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib cmake python-is-python3
+
+      - name: Install & build pxt
+        working-directory: pxt
+        run: |
+          npm install
+          npm run build
+
+      - name: Link pxt-maker dependencies
+        working-directory: pxt-maker
+        run: |
+          npm install --legacy-peer-deps
+          rm -rf node_modules/pxt-core node_modules/pxt-common-packages
+          ln -s ../../pxt node_modules/pxt-core
+          ln -s ../../pxt-common-packages node_modules/pxt-common-packages
+          mkdir -p ../pxt-common-packages/node_modules
+          ln -sfn ../../pxt ../pxt-common-packages/node_modules/pxt-core
+          ln -sfn ../../pxt/node_modules/typescript ../pxt-common-packages/node_modules/typescript
+
+      - name: Run XIAO SAMD21 verification
+        working-directory: pxt-maker
+        run: |
+          mkdir -p built
+          node -e 'const fs=require("fs"); const t=JSON.parse(fs.readFileSync("pxtarget.json","utf8")); t.versions={target:"0.15.80",pxt:"13.3.3"}; t.bundledpkgs={}; fs.writeFileSync("built/target.json", JSON.stringify(t, null, 2));'
+          node tests/xiao-samd21-verify.js
+
+      - name: Build E2E XIAO SAMD21 user app (LED PA17, PORTA D1/D2, PORTB D6)
+        working-directory: pxt-maker/tests/e2e-xiao-samd21-blink
+        run: |
+          # Ubuntu 24.04 GCC 13 emits .LVU debug views inside codal-core Timer.h's .data section; disable them for samd21 only.
+          SAMD_WRAP=$(mktemp -d)
+          trap 'rm -rf "$SAMD_WRAP"' EXIT
+          printf '#!/bin/sh\nexec %s "$@" -gno-variable-location-views -g0\n' "$(command -v arm-none-eabi-g++)" > "$SAMD_WRAP/arm-none-eabi-g++"
+          chmod +x "$SAMD_WRAP/arm-none-eabi-g++"
+          PATH="$SAMD_WRAP:$PATH" PXT_FORCE_LOCAL=1 PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant samd21
+          rm -rf "$SAMD_WRAP"
+          trap - EXIT
+
+      - name: Upload XIAO SAMD21 E2E ELF for Renode
+        uses: actions/upload-artifact@v4
+        with:
+          name: xiao-samd21-e2e-elf
+          path: pxt-maker/tests/e2e-xiao-samd21-blink/built/codal/build/CIRCUIT_PLAYGROUND
+
+  renode-emulation:
+    needs: verify
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout pxt-maker
+        uses: actions/checkout@v4
+
+      - name: Download E2E ELF
+        uses: actions/download-artifact@v4
+        with:
+          name: xiao-samd21-e2e-elf
+          path: tests/e2e-xiao-samd21-blink/built/codal/build
+
+      - name: Run Renode Robot test suite (SAMD21 Cortex-M0+)
+        uses: antmicro/renode-test-action@main
+        with:
+          renode-revision: v1.15.3
+          tests-to-run: tests/renode/xiao_samd21.robot

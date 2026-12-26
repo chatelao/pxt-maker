@@ -1,0 +1,10 @@
+{
+    "name": "xiao-samd21-blink-e2e",
+    "dependencies": {
+        "seeed-xiao-samd21": "file:../../libs/seeed-xiao-samd21"
+    },
+    "description": "End-to-end XIAO SAMD21 firmware test (active-low LED PA17, PORTA D1/D2, PORTB D6)",
+    "files": [
+        "main.ts"
+    ]
+}

@@ -89,3 +89,4 @@ jobs:
           node tests/pico2-verify.js
           node tests/xiao-rp2040-verify.js
           node tests/e2e-xiao-rp2040-blink.js
+          node tests/e2e-multicore.js

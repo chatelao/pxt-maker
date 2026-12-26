@@ -1,0 +1,90 @@
+name: XIAO ESP32-C6 & Xmas Tree Pro E2E CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout pxt-maker
+        uses: actions/checkout@v4
+        with:
+          path: pxt-maker
+
+      - name: Checkout chatelao/pxt
+        uses: actions/checkout@v4
+        with:
+          repository: chatelao/pxt
+          ref: master
+          path: pxt
+
+      - name: Checkout chatelao/pxt-common-packages
+        uses: actions/checkout@v4
+        with:
+          repository: chatelao/pxt-common-packages
+          ref: master
+          path: pxt-common-packages
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install & build pxt
+        working-directory: pxt
+        run: |
+          npm install
+          npm run build
+
+      - name: Install & link pxt-maker dependencies
+        working-directory: pxt-maker
+        run: |
+          npm install --legacy-peer-deps
+          rm -rf node_modules/pxt-core node_modules/pxt-common-packages
+          ln -s ../../pxt node_modules/pxt-core
+          ln -s ../../pxt-common-packages node_modules/pxt-common-packages
+          mkdir -p ../pxt-common-packages/node_modules
+          ln -sfn ../../pxt ../pxt-common-packages/node_modules/pxt-core
+          ln -sfn ../../pxt/node_modules/typescript ../pxt-common-packages/node_modules/typescript
+
+      - name: Build pxt-maker simulator (pxsim)
+        working-directory: pxt-maker
+        run: |
+          mkdir -p built
+          node_modules/.bin/tsc -p node_modules/pxt-common-packages/sim
+          cp node_modules/pxt-common-packages/built/common-sim.js built/common-sim.js
+          cp node_modules/pxt-common-packages/built/common-sim.d.ts built/common-sim.d.ts
+          node_modules/.bin/tsc -p sim
+
+      - name: Prepare built/target.json for ESP32-C6 builds
+        working-directory: pxt-maker
+        run: |
+          node -e 'const fs=require("fs"); const t=JSON.parse(fs.readFileSync("pxtarget.json","utf8")); t.versions={target:"0.15.80",pxt:"13.3.3"}; t.bundledpkgs={}; fs.writeFileSync("built/target.json", JSON.stringify(t, null, 2));'
+
+      - name: Run ESP32-C6 & Xmas Tree Pro JS/VM E2E tests
+        working-directory: pxt-maker
+        run: |
+          node tests/xiao-esp32c6-verify.js
+          node tests/e2e-xiao-esp32c6-802154.js
+          node tests/e2e-xiao-esp32c6-ble.js
+          node tests/e2e-xiao-esp32c6-intercomm.js
+          node tests/e2e-xmas-tree-pro.js
+
+      - name: Pull ESP-IDF v5.5.6 Docker image
+        run: docker pull espressif/idf:v5.5.6
+
+      - name: Run ESP32-C6 firmware build E2E tests
+        working-directory: pxt-maker
+        run: |
+          node tests/e2e-xiao-esp32c6-blink.js
+          node tests/e2e-xiao-esp32c6-neopixel.js
+          node tests/e2e-xiao-esp32c6-christmastree.js
