@@ -1,0 +1,6 @@
+{
+    "additionalFilePath": "../../node_modules/pxt-common-packages/libs/analog-frontend---nrf52",
+    "dependencies": {
+        "core---nrf52": "file:../core---nrf52"
+    }
+}

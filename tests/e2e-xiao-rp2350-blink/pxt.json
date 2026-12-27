@@ -1,0 +1,10 @@
+{
+    "name": "xiao-rp2350-blink-e2e",
+    "dependencies": {
+        "seeed-xiao-rp2350": "file:../../libs/seeed-xiao-rp2350"
+    },
+    "description": "Minimal Seeed Studio XIAO RP2350 Blink + NeoPixel + battery E2E example",
+    "files": [
+        "main.ts"
+    ]
+}

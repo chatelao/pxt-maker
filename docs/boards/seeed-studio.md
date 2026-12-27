@@ -37,6 +37,27 @@
 * cardType: template
 * imageUrl: /static/libs/seeed-xiao-samd21.svg
 
+---
+
+* name: XIAO RP2350
+* url: /boards/seeed-xiao-rp2350
+* cardType: template
+* imageUrl: /static/libs/seeed-xiao-rp2350.svg
+
+---
+
+* name: XIAO nRF52840
+* url: /boards/seeed-xiao-nrf52840
+* cardType: template
+* imageUrl: /static/libs/seeed-xiao-nrf52840.svg
+
+---
+
+* name: XIAO nRF52840 Sense
+* url: /boards/seeed-xiao-nrf52840-sense
+* cardType: template
+* imageUrl: /static/libs/seeed-xiao-nrf52840-sense.svg
+
 ### ~
 
 ## Tutorials

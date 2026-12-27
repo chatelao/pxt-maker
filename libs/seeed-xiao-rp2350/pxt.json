@@ -1,0 +1,38 @@
+{
+    "name": "seeed-xiao-rp2350",
+    "description": "Support for Seeed Studio XIAO RP2350",
+    "files": [
+        "README.md",
+        "device.d.ts",
+        "config.ts",
+        "init.ts",
+        "board.json",
+        "board.svg"
+    ],
+    "core": true,
+    "compileServiceVariant": "rp2350",
+    "dependencies": {
+        "core---rp2350": "file:../core---rp2350",
+        "pixel": "file:../pixel",
+        "light": "file:../light",
+        "buttons": "file:../buttons",
+        "servo": "file:../servo",
+        "mixer---rp2040": "file:../mixer---rp2040",
+        "battery---adc": "file:../battery---adc"
+    },
+    "public": true,
+    "weight": 1005,
+    "features": [
+        "uf2",
+        "pinled",
+        "pind0",
+        "pind1",
+        "pixel",
+        "light",
+        "music",
+        "i2c",
+        "spi",
+        "jacdac",
+        "battery"
+    ]
+}
