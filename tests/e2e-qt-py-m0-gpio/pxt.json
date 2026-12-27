@@ -1,0 +1,13 @@
+{
+    "name": "e2e-qt-py-m0-gpio",
+    "description": "End-to-end Adafruit QT Py SAMD21 firmware test for Renode Cortex-M0+ emulation",
+    "dependencies": {
+        "adafruit-qt-py-m0": "file:../../libs/adafruit-qt-py-m0"
+    },
+    "files": [
+        "main.ts"
+    ],
+    "targetVersions": {
+        "target": "0.15.80"
+    }
+}

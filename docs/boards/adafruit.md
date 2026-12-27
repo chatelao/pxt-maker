@@ -42,6 +42,13 @@
 * cardType: template
 * imageUrl: /static/libs/adafruit-gemma-m0.jpg
 
+---
+
+* name: Adafruit QT Py SAMD21
+* url: /boards/adafruit-qt-py-m0
+* cardType: template
+* imageUrl: /static/libs/adafruit-qt-py-m0.svg
+
 ### ~
 
 
