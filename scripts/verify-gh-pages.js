@@ -613,7 +613,9 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
                             await call("Input.dispatchKeyEvent", { type: "keyUp", modifiers: 2, key: "a", code: "KeyA", windowsVirtualKeyCode: 65 });
                             await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
                             await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
-                            const blinkCode = "forever(function () {\n    pins.LED.digitalWrite(true)\n    pause(100)\n    pins.LED.digitalWrite(false)\n    pause(100)\n})\n";
+                            const blinkCode = card.name === "Adafruit QT Py SAMD21"
+                                ? "forever(function () {\n    pixel.setColor(0x00ff00)\n    pause(100)\n    pixel.setColor(0x000000)\n    pause(100)\n})\n"
+                                : "forever(function () {\n    pins.LED.digitalWrite(true)\n    pause(100)\n    pins.LED.digitalWrite(false)\n    pause(100)\n})\n";
                             await evalJs(`(() => {
                                 const ta = document.querySelector(".monaco-editor textarea.inputarea");
                                 ta.focus();
