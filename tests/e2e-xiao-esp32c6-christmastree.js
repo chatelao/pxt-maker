@@ -99,7 +99,11 @@ async function compileSimulatorJs() {
     pxt.setAppTarget(pxtarget);
 
     const boardDir = path.join(makerDir, "libs/seeed-xiao-esp32c6");
+    const lightDir = path.join(makerDir, "libs/light");
+    const treeDir = path.join(makerDir, "libs/christmas-tree");
     const fileSystem = loadPackageFiles(boardDir, "pxt_modules/seeed-xiao-esp32c6/");
+    loadPackageFiles(lightDir, "pxt_modules/light/", new Set(), fileSystem);
+    loadPackageFiles(treeDir, "pxt_modules/christmas-tree/", new Set(), fileSystem);
     loadPackageFiles(path.join(commonLibsDir, "base"), "pxt_modules/base/", new Set(), fileSystem);
     const baseBuiltDir = fs.existsSync(path.join(makerDir, "libs/base/built/pxt-core.d.ts"))
         ? path.join(makerDir, "libs/base/built")
@@ -110,7 +114,8 @@ async function compileSimulatorJs() {
     fileSystem["pxt.json"] = JSON.stringify({
         name: "xiao-esp32c6-christmastree-sim",
         dependencies: {
-            "seeed-xiao-esp32c6": "file:pxt_modules/seeed-xiao-esp32c6"
+            "seeed-xiao-esp32c6": "file:pxt_modules/seeed-xiao-esp32c6",
+            "christmas-tree": "file:pxt_modules/christmas-tree"
         },
         files: ["main.ts"]
     });

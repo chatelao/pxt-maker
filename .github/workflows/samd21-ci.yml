@@ -82,12 +82,23 @@ jobs:
           PATH="$SAMD_WRAP:$PATH" PXT_FORCE_LOCAL=1 PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant samd21
           rm -rf "$SAMD_WRAP"
           trap - EXIT
+          python3 -c 'import struct, pathlib; d=pathlib.Path("built/binary.uf2").read_bytes(); out=bytearray(); base=None
+          for off in range(0, len(d), 512):
+              m0,m1,fl,addr,sz,blk,nblk,fam = struct.unpack_from("<8I", d, off)
+              assert m0==0x0A324655 and m1==0x9E5D5157, f"bad UF2 magic at {off}"
+              base = addr if base is None else base
+              end = (addr - base) + sz
+              if end > len(out): out.extend(b"\xff" * (end - len(out)))
+              out[addr-base:end] = d[off+32:off+32+sz]
+          assert base == 0x2000, f"unexpected UF2 base 0x{base:x}"
+          pathlib.Path("built/binary.bin").write_bytes(out)
+          print(f"Extracted built/binary.bin ({len(out)} bytes @ 0x{base:x})")'
 
-      - name: Upload XIAO SAMD21 E2E ELF for Renode
+      - name: Upload XIAO SAMD21 E2E binary for Renode
         uses: actions/upload-artifact@v4
         with:
-          name: xiao-samd21-e2e-elf
-          path: pxt-maker/tests/e2e-xiao-samd21-blink/built/codal/build/CIRCUIT_PLAYGROUND
+          name: xiao-samd21-e2e-bin
+          path: pxt-maker/tests/e2e-xiao-samd21-blink/built/binary.bin
 
   renode-emulation:
     needs: verify
@@ -96,11 +107,11 @@ jobs:
       - name: Checkout pxt-maker
         uses: actions/checkout@v4
 
-      - name: Download E2E ELF
+      - name: Download E2E binary
         uses: actions/download-artifact@v4
         with:
-          name: xiao-samd21-e2e-elf
-          path: tests/e2e-xiao-samd21-blink/built/codal/build
+          name: xiao-samd21-e2e-bin
+          path: tests/e2e-xiao-samd21-blink/built
 
       - name: Run Renode Robot test suite (SAMD21 Cortex-M0+)
         run: |

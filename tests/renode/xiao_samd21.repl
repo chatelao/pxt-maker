@@ -25,12 +25,18 @@ cpu0: CPU.CortexM @ sysbus
 rtc: Timers.SAMD21_RTC @ sysbus 0x4000_1400
     IRQ -> nvic0@3
 
-gpio_a: GPIOPort.SAMD21_GPIO @ sysbus 0x4100_4400
+gpio_a: GPIOPort.SAMD21_GPIO @ {
+    sysbus 0x4100_4400;
+    sysbus 0x6000_0000
+}
     17 -> userLed@0
     18 -> rxLed@0
     19 -> txLed@0
 
-gpio_b: GPIOPort.SAMD21_GPIO @ sysbus 0x4100_4480
+gpio_b: GPIOPort.SAMD21_GPIO @ {
+    sysbus 0x4100_4480;
+    sysbus 0x6000_0080
+}
 
 userLed: Miscellaneous.LED @ gpio_a
     invert: true

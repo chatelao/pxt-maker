@@ -1,7 +1,8 @@
 {
     "name": "e2e-xiao-esp32c6-christmastree",
     "dependencies": {
-        "seeed-xiao-esp32c6": "file:../../libs/seeed-xiao-esp32c6"
+        "seeed-xiao-esp32c6": "file:../../libs/seeed-xiao-esp32c6",
+        "christmas-tree": "file:../../libs/christmas-tree"
     },
     "files": [
         "main.ts"

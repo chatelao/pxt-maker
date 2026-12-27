@@ -1,4 +1,4 @@
-christmasTree.initTree(TreeType.PCB, 255, true)
+christmasTree.initTree(TreeType.PCB, 255, true, false)
 
 // Frame 1: TwinkleFOX (Holly + FairyLight) + Ice Star Tip (LED 55)
 christmasTree.renderTwinkleTreeAt(15350, TreePalette.Holly, TreePalette.FairyLight, 4, 6, christmasTree.treeColor(TreeColor.BgDarkGreen))
