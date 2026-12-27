@@ -91,7 +91,7 @@ jobs:
           (cd libs/seeed-xiao-rp2040 && PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant rp2040)
           (cd libs/seeed-xiao-ra4m1 && PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant ra4m1)
           (cd libs/seeed-xiao-stm32c5 && PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant stm32c5)
-          # Ubuntu 24.04 GCC 13 emits .LVU debug views inside codal-core Timer.h's .data section; disable them for samd21 and nrf52840 only.
+          # Ubuntu 24.04 GCC 13 emits .LVU debug views inside codal-core Timer.h's .data section; disable them for samd21, samd51, and nrf52840 only.
           GCC_WRAP=$(mktemp -d)
           trap 'rm -rf "$GCC_WRAP"' EXIT
           printf '#!/bin/sh\nexec %s "$@" -gno-variable-location-views -g0\n' "$(command -v arm-none-eabi-g++)" > "$GCC_WRAP/arm-none-eabi-g++"
@@ -99,6 +99,20 @@ jobs:
           (cd libs/seeed-xiao-samd21 && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant samd21)
           (cd libs/seeed-xiao-nrf52840 && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant nrf52840)
           (cd libs/seeed-xiao-nrf52840-sense && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant nrf52840)
+          # Adafruit M0 / M4 / nRF52840 boards
+          (cd libs/adafruit-metro-m0-express && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant samd21)
+          (cd libs/adafruit-feather-m0-express && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant samd21)
+          (cd libs/adafruit-itsybitsy-m0-express && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant samd21)
+          (cd libs/adafruit-trinket-m0 && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant samd21)
+          (cd libs/adafruit-gemma-m0 && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant samd21)
+          (cd libs/adafruit-qt-py-m0 && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant samd21)
+          (cd libs/adafruit-metro-m4-express && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant samd51)
+          (cd libs/adafruit-feather-m4-express && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant samd51)
+          (cd libs/adafruit-itsybitsy-m4-express && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant samd51)
+          (cd libs/adafruit-grand-central-m4-express && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant samd51)
+          (cd libs/adafruit-feather-nrf52840-express && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant nrf52840)
+          (cd libs/adafruit-itsybitsy-nrf52840-express && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant nrf52840)
+          (cd libs/adafruit-circuit-playground-bluefruit && PATH="$GCC_WRAP:$PATH" PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant nrf52840)
           rm -rf "$GCC_WRAP"
           trap - EXIT
           (cd libs/xmas-tree && PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant rp2040)

@@ -447,7 +447,7 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
 
         // Test initializing every board in an example sketch
         console.log(`\n=== 3. Initializing each of ${totalExpected} boards in an example sketch ===`);
-        const precompiledCategories = new Set(["Christmas Trees", "Seeed Studio", "Raspberry"]);
+        const precompiledCategories = new Set(["Christmas Trees", "Seeed Studio", "Raspberry", "Adafruit"]);
         const boardErrors = [];
         for (const exp of expectedGalleries) {
             const requireSimSvg = precompiledCategories.has(exp.category);
